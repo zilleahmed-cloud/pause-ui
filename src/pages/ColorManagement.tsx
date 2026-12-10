@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ThemeProvider, useTheme } from "../components/theme/ThemeProvider";
-import { Navbar } from "../components/Navbar/Navbar";
-import { PillButton } from "../components/PillButton/PillButton";
+import { Navbar } from "../components/layout/Navbar/Navbar";
+import { PillButton } from "../components/primitives/PillButton/PillButton";
 import {
   ACCENT_LABEL,
   ACCENT_ORDER,

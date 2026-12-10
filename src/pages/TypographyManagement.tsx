@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ThemeProvider } from "../components/theme/ThemeProvider";
-import { Navbar } from "../components/Navbar/Navbar";
+import { Navbar } from "../components/layout/Navbar/Navbar";
 import {
   DEFAULT_TYPOGRAPHY,
   FONT_OPTIONS,

@@ -1,26 +1,26 @@
 import { ThemeProvider } from "../components/theme/ThemeProvider";
-import { Navbar } from "../components/Navbar/Navbar";
+import { Navbar } from "../components/layout/Navbar/Navbar";
 import { useLiveSeries, useLiveValue } from "../lib/useLiveValue";
-import { StatSparkCard } from "../components/live/StatSparkCard";
-import { GaugeStatCard } from "../components/live/GaugeStatCard";
-import { LiveFeedCard, type FeedEntry } from "../components/live/LiveFeedCard";
-import { LiveDonut } from "../components/live/LiveDonut";
-import { LiveBadge } from "../components/live/LiveBadge";
-import { AnimatedNumber } from "../components/live/AnimatedNumber";
-import { RankedBarListCard } from "../components/live/RankedBarListCard";
-import { HeatmapCard } from "../components/live/HeatmapCard";
-import { StatusQueueCard } from "../components/live/StatusQueueCard";
-import { NetworkPulseCard } from "../components/live/NetworkPulseCard";
-import { ProcessTimelineCard } from "../components/live/ProcessTimelineCard";
-import { StatusGaugeCard } from "../components/live/StatusGaugeCard";
-import { GlassCard } from "../components/GlassCard/GlassCard";
+import { StatSparkCard } from "../components/cards/live/StatSparkCard";
+import { GaugeStatCard } from "../components/cards/live/GaugeStatCard";
+import { LiveFeedCard, type FeedEntry } from "../components/cards/live/LiveFeedCard";
+import { LiveDonut } from "../components/cards/live/LiveDonut";
+import { LiveBadge } from "../components/cards/live/LiveBadge";
+import { AnimatedNumber } from "../components/cards/live/AnimatedNumber";
+import { RankedBarListCard } from "../components/cards/live/RankedBarListCard";
+import { HeatmapCard } from "../components/cards/live/HeatmapCard";
+import { StatusQueueCard } from "../components/cards/live/StatusQueueCard";
+import { NetworkPulseCard } from "../components/cards/live/NetworkPulseCard";
+import { ProcessTimelineCard } from "../components/cards/live/ProcessTimelineCard";
+import { StatusGaugeCard } from "../components/cards/live/StatusGaugeCard";
+import { GlassCard } from "../components/cards/GlassCard/GlassCard";
 import {
   BalanceCard,
   PaymentCodeCard,
   InvestmentGrowthCard,
   TransactionListCard,
   PensionDonutCard,
-} from "../components/dashboard-cards";
+} from "../components/cards/dashboard";
 
 function Card({ name, description, children, className }: { name: string; description: string; children: React.ReactNode; className?: string }) {
   return (
