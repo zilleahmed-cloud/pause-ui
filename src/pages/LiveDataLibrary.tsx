@@ -1,0 +1,239 @@
+import { ThemeProvider } from "../components/theme/ThemeProvider";
+import { Navbar } from "../components/Navbar/Navbar";
+import { useLiveSeries, useLiveValue } from "../lib/useLiveValue";
+import { StatSparkCard } from "../components/live/StatSparkCard";
+import { GaugeStatCard } from "../components/live/GaugeStatCard";
+import { LiveFeedCard, type FeedEntry } from "../components/live/LiveFeedCard";
+import { LiveDonut } from "../components/live/LiveDonut";
+import { LiveBadge } from "../components/live/LiveBadge";
+import { AnimatedNumber } from "../components/live/AnimatedNumber";
+import { RankedBarListCard } from "../components/live/RankedBarListCard";
+import { HeatmapCard } from "../components/live/HeatmapCard";
+import { StatusQueueCard } from "../components/live/StatusQueueCard";
+import { NetworkPulseCard } from "../components/live/NetworkPulseCard";
+import { ProcessTimelineCard } from "../components/live/ProcessTimelineCard";
+import { StatusGaugeCard } from "../components/live/StatusGaugeCard";
+import { GlassCard } from "../components/GlassCard/GlassCard";
+import {
+  BalanceCard,
+  PaymentCodeCard,
+  InvestmentGrowthCard,
+  TransactionListCard,
+  PensionDonutCard,
+} from "../components/dashboard-cards";
+
+function Card({ name, description, children, className }: { name: string; description: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`flex flex-col gap-4 rounded-[28px] border border-[var(--color-line)] bg-[var(--color-surface)] p-6 ${className ?? ""}`}>
+      <div className="text-left">
+        <p className="font-mono text-xs text-[var(--color-amber)]">{`<${name} />`}</p>
+        <p className="mt-1 text-sm text-white/50 light:text-black/50">{description}</p>
+      </div>
+      <div className="flex flex-1 items-center justify-center py-4">{children}</div>
+    </div>
+  );
+}
+
+const spendCategories = [
+  { label: "Housing", value: 1, amount: "$1,840" },
+  { label: "Food & Dining", value: 0.68, amount: "$1,260" },
+  { label: "Transport", value: 0.42, amount: "$780" },
+  { label: "Subscriptions", value: 0.19, amount: "$356" },
+];
+
+const spendHeatmap = [
+  [0.2, 0.6, 0.3, 0.8, 0.4, 0.9, 0.1],
+  [0.5, 0.3, 0.7, 0.2, 0.6, 1, 0.2],
+  [0.1, 0.4, 0.2, 0.5, 0.3, 0.7, 0.05],
+  [0.6, 0.8, 0.4, 0.6, 0.9, 0.5, 0.3],
+];
+
+const approvalQueue: { title: string; subtitle: string; status: "pending" | "approved" | "flagged" }[] = [
+  { title: "Wire to Horizon Supply Co.", subtitle: "$12,400 · International", status: "pending" },
+  { title: "New vendor card — Priya Shah", subtitle: "$500 limit", status: "approved" },
+  { title: "Duplicate charge, POS #4471", subtitle: "$89.00 · Flagged by rules engine", status: "flagged" },
+];
+
+const networkNodes = [
+  { id: "core", label: "Core", x: 0.5, y: 0.5 },
+  { id: "auth", label: "Auth", x: 0.15, y: 0.2 },
+  { id: "cache", label: "Cache", x: 0.85, y: 0.2 },
+  { id: "queue", label: "Queue", x: 0.15, y: 0.85 },
+  { id: "search", label: "Search", x: 0.85, y: 0.85 },
+];
+
+const networkEdges = [
+  { from: "core", to: "auth" },
+  { from: "core", to: "cache" },
+  { from: "core", to: "queue" },
+  { from: "core", to: "search" },
+];
+
+const disputeTimeline = [
+  { label: "Reported", time: "Day 0", done: true },
+  { label: "Evidence Submitted", time: "Day 1", done: true },
+  { label: "Under Review", time: "Day 3", done: true },
+  { label: "Resolved", time: "Pending", done: false },
+];
+
+const riskDrivers = [
+  { label: "Card testing, checkout", delta: "+9", value: 1 },
+  { label: "Probes on refund endpoint", delta: "+5", value: 0.6 },
+  { label: "VPN password spraying", delta: "+3", value: 0.35 },
+];
+
+const alertNames = ["Priya Shah", "Sam Okafor", "Jordan Lee", "Mia Chen"];
+
+function generateAlert(): FeedEntry {
+  const name = alertNames[Math.floor(Math.random() * alertNames.length)];
+  const positive = Math.random() > 0.4;
+  return {
+    id: `alert-${Date.now()}-${Math.random()}`,
+    primary: positive ? "Payment received" : "Card charge flagged",
+    secondary: name,
+    amount: `${positive ? "+" : "-"}$${Math.round(10 + Math.random() * 300)}`,
+    positive,
+  };
+}
+
+export function LiveDataLibrary() {
+  const revenue = useLiveSeries(42_000, { length: 14, min: 30_000, max: 55_000, volatility: 1500 });
+  const activeUsers = useLiveSeries(8_400, { length: 14, min: 6_000, max: 11_000, volatility: 400, intervalMs: 1800 });
+  const utilization = useLiveValue(0.62, { min: 0.1, max: 0.95, volatility: 0.03 });
+  const savingsGoal = useLiveValue(0.41, { min: 0.1, max: 0.98, volatility: 0.015, intervalMs: 2600 });
+
+  return (
+    <ThemeProvider>
+      <Navbar brand="Brandmark" />
+      <div className="w-full py-16">
+      <div className="mx-auto max-w-[1280px] px-6">
+      <div className="text-left">
+        <h1 className="text-[length:var(--font-size-subheading)] font-extralight text-white light:text-black">Live Data Card Library</h1>
+        <p className="mt-2 max-w-xl text-[length:var(--font-size-body)] text-white/55 light:text-black/55">
+          Every animated "data representation" from the fintech component kit, in one place — each
+          one wired to simulated live data via <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">useLiveValue</code> /{" "}
+          <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">useLiveSeries</code>. Swap the hook for a real
+          subscription and the visuals keep working unchanged.
+        </p>
+      </div>
+
+      <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Primitives</h2>
+      <div className="mt-6 grid gap-6 md:grid-cols-3">
+        <Card name="StatSparkCard" description="Label + live number + delta + sparkline. The most common fintech stat pattern.">
+          <StatSparkCard label="Monthly Revenue" series={revenue} width={240} delay={0} />
+        </Card>
+
+        <Card name="StatSparkCard" description="Same primitive, different tone and series — pure configuration, not a new component.">
+          <StatSparkCard label="Active Users" series={activeUsers} tone="coral" width={240} delay={0.08} format={(n) => n.toLocaleString(undefined, { maximumFractionDigits: 0 })} />
+        </Card>
+
+        <Card name="GaugeStatCard" description="Semi-circle arc gauge for a bounded 0–1 metric, e.g. utilization or budget used.">
+          <GaugeStatCard label="Credit Utilization" value={utilization.value} valueLabel="of limit" delay={0.16} />
+        </Card>
+
+        <Card name="GaugeStatCard" description="Same gauge, different color token and value — a savings-goal reading.">
+          <GaugeStatCard label="Savings Goal" value={savingsGoal.value} valueLabel="reached" color="var(--color-coral)" delay={0.24} />
+        </Card>
+
+        <Card name="LiveDonut" description="Stacked-circle donut; segments animate via stroke-dash, not a conic-gradient.">
+          <GlassCard className="w-[220px]">
+            <div className="flex items-center gap-4 p-5">
+              <LiveDonut
+                segments={[
+                  { label: "Spend", value: 54, color: "#e76624" },
+                  { label: "Save", value: 28, color: "#9887ef" },
+                  { label: "Invest", value: 18, color: "rgba(255,255,255,0.15)" },
+                ]}
+              />
+              <div className="text-left text-xs text-white/50 light:text-black/50">
+                <p className="flex items-center gap-1.5"><span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: "#e76624" }} />Spend 54%</p>
+                <p className="flex items-center gap-1.5"><span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: "#9887ef" }} />Save 28%</p>
+                <p className="flex items-center gap-1.5"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-white/15 light:bg-black/15" />Invest 18%</p>
+              </div>
+            </div>
+          </GlassCard>
+        </Card>
+
+        <Card name="AnimatedNumber + LiveBadge" description="The base signal: a spring-tweened number plus a pulsing status dot.">
+          <GlassCard className="w-[220px]">
+            <div className="p-5 text-center">
+              <AnimatedNumber value={activeUsers[activeUsers.length - 1]} className="block text-[24px] font-extralight text-white light:text-black" />
+              <LiveBadge className="mt-2 justify-center" />
+            </div>
+          </GlassCard>
+        </Card>
+
+        <Card name="RankedBarListCard" description="Ranked horizontal bars — biggest contributors at a glance (top spending categories, top merchants).">
+          <RankedBarListCard label="Top Spending Categories" items={spendCategories} delay={0.3} />
+        </Card>
+
+        <Card name="HeatmapCard" description="Intensity grid over time — spend density, login frequency, usage patterns.">
+          <HeatmapCard label="Spending Intensity" caption="Last 4 weeks" values={spendHeatmap} rowLabels={["W1", "W2", "W3", "W4"]} delay={0.36} />
+        </Card>
+
+        <Card name="StatusQueueCard" description="Ranked items that need a decision, each tagged with a status chip.">
+          <StatusQueueCard label="Approval Queue" items={approvalQueue} delay={0.42} />
+        </Card>
+
+        <Card name="NetworkPulseCard" description="Connected nodes with activity traveling the edges — linked accounts, active integrations, a service map.">
+          <NetworkPulseCard label="Connected Services" nodes={networkNodes} edges={networkEdges} delay={0.48} />
+        </Card>
+
+        <Card
+          name="StatusGaugeCard"
+          description="Speedometer dial + verdict + ranked driver bars — one dial, one headline, what's pushing it."
+          className="md:col-span-2"
+        >
+          <StatusGaugeCard
+            eyebrow="Risk Level"
+            label="Composite Risk, Now"
+            seed={0.7}
+            status="High"
+            statusTone="amber"
+            drivers={riskDrivers}
+            delay={0.54}
+          />
+        </Card>
+
+        <Card
+          name="ProcessTimelineCard"
+          description="Wide, single-row milestone track — stage to stage (report to resolution, order to delivery)."
+          className="md:col-span-3"
+        >
+          <ProcessTimelineCard label="Dispute Resolution Timeline" milestones={disputeTimeline} delay={0.6} />
+        </Card>
+      </div>
+
+      <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Composed dashboard cards</h2>
+      <p className="mt-2 text-left text-sm text-white/50 light:text-black/50">
+        The five cards used across the hero and CTA sections — each is one of the primitives above, skinned.
+      </p>
+      <div className="relative mt-6 flex flex-wrap items-start gap-8 py-6">
+        <Card name="BalanceCard" description="LiveBars + AnimatedNumber.">
+          <BalanceCard delay={0} />
+        </Card>
+        <Card name="InvestmentGrowthCard" description="LiveSparkline + AnimatedNumber.">
+          <InvestmentGrowthCard delay={0.08} />
+        </Card>
+        <Card name="PensionDonutCard" description="LiveDonut + AnimatedNumber, three independently live segments.">
+          <PensionDonutCard delay={0.16} />
+        </Card>
+        <Card name="PaymentCodeCard" description="A single settled payment — static by design, with an entrance pulse.">
+          <PaymentCodeCard delay={0.24} />
+        </Card>
+        <Card name="TransactionListCard" description="LiveFeedCard preset: a new transaction streams in every ~3.4s.">
+          <TransactionListCard delay={0.32} />
+        </Card>
+      </div>
+
+      <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Generic live feed</h2>
+      <div className="mt-6">
+        <Card name="LiveFeedCard" description="Fully generic — pass any entry generator. This one streams fraud/payment alerts.">
+          <LiveFeedCard title="Account Alerts" initialEntries={[generateAlert(), generateAlert()]} generateEntry={generateAlert} intervalMs={2600} maxItems={4} />
+        </Card>
+      </div>
+      </div>
+      </div>
+    </ThemeProvider>
+  );
+}

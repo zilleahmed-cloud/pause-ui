@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@custom-variant light (&:where(.light, .light *));
+
+@theme {
+  --font-heading: "Noto Sans", system-ui, sans-serif;
+  --font-body: "Noto Sans", system-ui, sans-serif;
+
+  --font-size-heading: 72px;
+  --font-size-subheading: 48px;
+  --font-size-body: 32px;
+
+  --color-ink: #0e0e0e;
+  --color-surface: #16161a;
+  --color-surface-2: #1c1c21;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
+  --color-paper: #ffffff;
+  --color-muted: rgba(255, 255, 255, 0.6);
+  --color-faint: rgba(255, 255, 255, 0.4);
+
+  --color-amber: #f5a35c;
+  --color-coral: #f2897f;
+  --color-violet: #b98bf0;
+
+  --shadow-raised: 0px 1px 2px rgba(0, 0, 0, 0.49), 1px 3px 4px rgba(0, 0, 0, 0.43),
+    3px 7px 5px rgba(0, 0, 0, 0.25), 5px 13px 6px rgba(0, 0, 0, 0.07);
+  --shadow-card: 0 20px 60px -20px rgba(0, 0, 0, 0.6);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+.light {
+  color-scheme: light;
+  --color-ink: #f4f2ec;
+  --color-surface: #ffffff;
+  --color-surface-2: #ebe8e0;
+  --color-line: rgba(20, 19, 15, 0.09);
+  --color-line-strong: rgba(20, 19, 15, 0.16);
+  --color-paper: #15140f;
+  --color-muted: rgba(20, 19, 15, 0.62);
+  --color-faint: rgba(20, 19, 15, 0.42);
+
+  --shadow-raised: 0px 1px 2px rgba(20, 19, 15, 0.08), 1px 3px 4px rgba(20, 19, 15, 0.07),
+    3px 7px 5px rgba(20, 19, 15, 0.05), 5px 13px 6px rgba(20, 19, 15, 0.02);
+  --shadow-card: 0 20px 60px -20px rgba(20, 19, 15, 0.22);
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::selection {
+  background: var(--color-violet);
+  color: #fff;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee linear infinite;
+}
+
+@keyframes network-pulse-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+.animate-network-pulse {
+  animation: network-pulse-travel 2.4s linear infinite;
+}
+
+@keyframes network-radar-ping {
+  0% {
+    r: 6;
+    opacity: 0.5;
+  }
+  100% {
+    r: 70;
+    opacity: 0;
+  }
+}
+
+.animate-network-radar {
+  animation: network-radar-ping 3.3s ease-out infinite;
+}
+
+@keyframes network-node-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.animate-network-float {
+  animation: network-node-float linear infinite;
+}
+
