@@ -1,0 +1,715 @@
+# Component Architecture — Pause UI
+
+A running log of the architecture discussion for this kit, kept so nothing discussed gets lost
+across sessions. This is a living document — append to it as the plan is refined, don't rewrite
+history, and flag anything that's still undecided as **Open**.
+
+## What this project actually is
+
+This project (currently named `fintech-ui-kit`, to become `pause-ui`) is **not a self-running
+product**. It has no utility on its own — its entire purpose is to be infrastructure that other,
+future projects pull from. The fintech/financial-dashboard dressing on everything today is
+placeholder demo content, not the point of the kit.
+
+The broader mission: take components freely available around the internet (reference links below)
+and run them through a normalization process so they come out consistent with this kit's unit
+system, instead of staying a pile of mismatched one-offs.
+
+## The three core component levels
+
+1. **Page component** — a large container. Concretely, each *section* on the Home page is one
+   page component (Hero, CTABanner, PricingSection, FAQSection, BankConfidenceSection, etc.). A
+   page component holds several card components inside it — no fixed number, as many as suit the
+   page (see Open Questions).
+2. **Card component** — the individual cards already built and visible on the Library page
+   (`/library`). Each one has a graphic plus some legend/data display, but isn't wired to a real
+   data source yet (everything currently runs on simulated data via `useLiveValue`/`useLiveSeries`).
+3. **Subcomponent** — the piece *inside* a card component responsible for actually presenting the
+   data (the chart itself, the number readout, the status badge). Not the card as a whole, just
+   its internal data-presentation parts.
+
+**Important nuance — classification is relative, not a fixed label per component type.** The same
+kind of component can be a page component in one context and a card component in another, depending
+on its role/nesting in a given composition. Example given: a carousel that is the main content of a
+section is a page component; if a section instead contains *two* carousels side by side, each one
+becomes a card component within that page component (e.g. "carousel card").
+
+**Mapping onto the current folder structure** (`src/components/` in the fintech-ui-kit repo):
+- `sections/` ≈ page components
+- `cards/` (including the actual card-shaped files inside `cards/live/`, e.g. StatSparkCard,
+  GaugeStatCard, HeatmapCard) ≈ card components
+- The smaller files mixed into `cards/live/` that aren't full cards — AnimatedNumber, LiveBadge,
+  LiveBars, LiveDonut, LiveGauge, LiveSparkline, StaggerItem — are actually **subcomponents**, not
+  cards. They currently sit in the same flat folder as the cards that use them; splitting them out
+  into their own layer is a known follow-up, not yet done.
+
+## Navigation components (separate library)
+
+A distinct category from the three levels above. Covers all wayfinding/chrome:
+- Hamburger navigation
+- Top bar navigation
+- Sidebar navigation
+- **Footers are part of navigation components**, not their own category. Footer variants
+  discussed: overlapping footer, underlapping footer (plus the plain bottom footer already built).
+
+Current state: only a plain top Navbar and a plain Footer exist (`src/components/layout/`). Sidebar
+nav, hamburger-specific variants, and the overlapping/underlapping footer variants are not built yet.
+
+## Track components (transition/animation behavior)
+
+A new category: defines **how animation/motion happens when moving from one page component (or
+page) to another**. Examples given:
+- Parallax motion on a one-page site (smooth scroll, current Home.tsx behavior)
+- Slideshow-style: each page loads on a "next" action, like slides advancing
+- A simple load, no special transition
+
+**Open:** exact mechanism/API for a "track component" is not yet designed — this is a concept so far,
+not implemented.
+
+## Button components (separate library)
+
+A dedicated library of button shapes/styles — not folded into generic `primitives/`. Variants named
+so far: push button, press button, square button, chamfered button, rounded-corner button. The user
+will supply reference examples from the internet to copy and normalize into formal components.
+
+**Open:** no reference examples received yet; only `PillButton` exists today.
+
+## Grid components
+
+Named grid variants (4×4, 5×5, 6×4, etc.) — the plan is to adopt existing CSS grid libraries
+as-is rather than build a grid system from scratch. The grid variant chosen for a given page
+component determines its left/right margin rules.
+
+Margin/gutter behavior must be **responsive by orientation**, not just by breakpoint name:
+- A defined side-margin percentage for **portrait** layouts (phone, or a narrow window)
+- A different side-margin percentage for **landscape** layouts (laptop, wide window)
+- The grid must auto-reflow between portrait and landscape as the viewport changes, without manual
+  intervention per page.
+
+This refines something already implemented site-wide: pages are full browser width with centered
+content and no visible framing border (done, see `index.css`/page-shell structure). The grid-variant
+and orientation-based-margin system is the next layer of detail on top of that, not yet built.
+
+**Open:** which specific grid variants to formalize, which CSS grid library (if any) to adopt as-is,
+and the exact portrait/landscape margin percentages.
+
+## Naming convention — name by function, not by fintech content
+
+Current component names (BalanceCard, PaymentCodeCard, PensionDonutCard, InvestmentGrowthCard,
+TransactionListCard, CreditCard, etc.) are themed around the fintech demo content. Going forward,
+**component names should describe what the component does/how it's shaped**, not the topic of the
+demo data inside it.
+
+Example given: a carousel is named "Carousel Component"; a horizontal variant is "Horizontal
+Carousel Component"; a vertical variant is "Vertical Carousel Component" — named by behavior/shape,
+not by what content happens to be inside it.
+
+**Open:** the existing fintech-named cards have not been renamed yet. This is flagged as known,
+necessary future work, not yet executed — a full list of current names needing a function-based
+rename should be drawn up before doing this (to avoid renaming twice).
+
+## Other confirmed points
+
+- No fixed limit on how many card components fit inside one page component — "as many as suitable
+  for the page size." Exact rule still to be discussed (**Open**).
+- Two ways a website can assemble its page components (refines the earlier website-vs-dashboard
+  shell split):
+  1. Single-page parallax/scroll — one page, nav links scroll to different page-component sections
+     (what Home.tsx does today).
+  2. Multi-page — nav links load a genuinely different page, each built from its own page
+     components (what Library/Colors/Typography do today).
+- The dashboard shell (persistent sidebar + topbar, page components arranged as a grid of panels
+  instead of a scroll) is still only a plan — not built.
+
+## End goal — how a new project will consume this kit
+
+When starting a new project, declare it page by page: "this page, this page, this page," and for
+each page declare which page components go in it, and which card components / subcomponents go
+inside those. Assembly from a defined catalog, not improvisation from scratch each time.
+
+## Rule — never copy external code directly; rebuild from scratch
+
+When drawing inspiration from any external repo or library (open source or not), the rule is:
+**study it to understand how the effect/behavior works, then rebuild it from scratch in our own
+code.** Never copy-paste the original source files, regardless of license.
+
+**Why:** two reasons, both solved by the same discipline. (1) **Data integrity** — a third-party
+component can carry hidden "phone home" calls (usage telemetry, analytics, a dependency on the
+original author's server for fonts/assets/etc.) that would quietly leak information about how our
+clients use the platform. We can't verify or control what happens on the other end of a network
+call we didn't write, so nothing borrowed may keep any outside connection, marker, or pointer back
+to its origin — only the bare mechanic of how it works survives the rewrite. (2) **Licensing** —
+some libraries (e.g. React Bits, MIT + Commons Clause) explicitly forbid redistributing their
+components as-is, even for free; rebuilding from scratch sidesteps this entirely since nothing of
+theirs is actually being redistributed.
+
+This applies even to fully-permissive (MIT-licensed) repos — not because MIT requires it, but for
+consistency and because it's the only way to guarantee point (1) above. For anything with no clear
+license at all, the same rule is the safe default: watch how it behaves, recreate it ourselves,
+never lift the actual code.
+
+## Data contracts — standardized by signal count, not by signal content (locked)
+
+**This section replaces an earlier draft** that tried to force every card's data into one of a
+fixed menu of shapes (value / series / ranked list / feed / status). That draft was corrected after
+discussion: forcing a pie chart's data and a customer-feedback feed's data into the same small set
+of shapes is "completely difficult and impossible," and the wrong goal besides — their content is
+legitimately different, and no shared taxonomy should have to cover both. The corrected model below
+is what's actually locked in.
+
+**The container/sub-element split:** every card is a *container* (the outer wrapper — sizing,
+border, layout chrome) holding one or more *sub-elements* (a pie chart, a text box, an image, a
+repeated list item — whatever actually presents the data). The container is what connects to the
+outside world; the sub-elements are an internal decision made per card.
+
+**What gets standardized is the plumbing, not the payload:**
+
+1. **Count the signals, don't classify them.** For each card, count how many separate incoming
+   connections it needs (signals in) and how many separate outgoing ones it fires (signals out).
+   20 related pieces of information that always arrive together from one source are still *one*
+   signal — one input, however much is bundled inside it. A card that genuinely draws from two
+   independent sources has two signals in, and should say so plainly rather than hide it.
+2. **Cards sort naturally into groups by that count** — "this display takes 5 signals," "this one
+   takes 2," "this one takes 1." That grouping is the real standardization target, not a shape
+   every card must match regardless of count.
+3. **Within a given signal count, the plumbing should look the same.** Two different 2-signal
+   cards should declare their 2 signals the same consistent way — same naming pattern, same
+   structure — even though what actually travels through each signal is completely different
+   content. That consistency is what makes a new card predictable to build: see "2-signal card,"
+   already know the shape of the connector, before knowing what's inside it.
+4. **The shape of one individual signal is free.** A number, a list, a string, a `{ color, label,
+   value }` tuple for one pie-chart slice — whatever that specific signal actually is. Decided per
+   signal, per card. No universal content shape is imposed here, by design.
+5. **Outputs follow the same discipline, counted separately from inputs.** Count how many distinct
+   events a card can fire outward, and name each one for the action it represents (`onSelect`,
+   `onDismiss`) rather than routing unrelated events through one generic handler. (Precedent found
+   in an unrelated repo, GOAI V7's `RecommendationCard`: its one output is named `onSelect` for
+   exactly what it does — a good model to reuse, even though that repo's *inputs* were the
+   opposite of this standard: 17 separate flattened props instead of one counted signal.)
+
+**Next step (in progress):** a card-by-card signal-count audit of the existing cards in
+`src/components/cards/`, counting actual signals in and out for each one and grouping them by
+count. Results will be appended below as their own section once done.
+
+## Reference links collected (not yet reviewed together)
+
+- [Waitlist Form](https://www.framer.com/marketplace/components/waitlist-form/) — Framer
+  marketplace component
+- [ConsentCookie](https://framer.com/m/ConsentCookie-9lO2jm.js@p0RdisdNAylmJcFZhkyX) — Framer code
+  component, looks like a cookie-consent banner
+- [Framer](https://www.framer.com/) — the site itself
+
+## Current actual state of the codebase (as of 2026-12-17)
+
+- `src/components/` reorganized into `layout/`, `sections/`, `cards/` (+ `cards/dashboard/`,
+  `cards/live/`), `primitives/`; `theme/`, `dev/`, `lib/`, `pages/` unchanged.
+- 4 pages exist: Home (single-page scroll site), Library (`/library`, card showcase), Colors
+  (`/colors`, live palette editor), Typography (`/typography`, live type-scale editor).
+- Dark/light theme + unified Navbar across all 4 pages.
+- Git initialized for the project (it had none before); 2 commits so far (baseline, then the
+  folder reorg).
+- Package itself (`pause-ui` as an installable npm package: `package.json` name, barrel export,
+  build step) is **still not scaffolded** — explicitly deferred until more components are supplied.
+
+## Signal count audit (card-by-card)
+
+Read-only audit against the "standardized by signal count" rule above. Every card in
+`src/components/cards/dashboard/` and `src/components/cards/live/` was read directly (14 total);
+the subcomponents already identified as not-cards (AnimatedNumber, LiveBadge, LiveBars, LiveDonut,
+LiveGauge, LiveSparkline, StaggerItem) were excluded, same as `GlassCard` (the generic shell every
+card wraps itself in — infrastructure, not a card). No code was changed — props were only counted,
+not renamed.
+
+| Card | Signals in | Signals out |
+|---|---|---|
+| `BalanceCard` | 1 — `series` (falls back to simulating from `amount` when omitted; `dayLabels` is a presentational label, not counted) | 0 |
+| `InvestmentGrowthCard` | 1 — `series` (falls back to `amount`) | 0 |
+| `PaymentCodeCard` | 1 — bundled payment record (`amount` + `name` + `date`) — **ambiguous**, see below | 0 |
+| `PensionDonutCard` | 2 — `segments` (donut slices) and `balance` (readout number); the card's own doc comment already calls these two separate attach points | 0 |
+| `TransactionListCard` | 1 — `entries` (falls back to simulating from `transactions`) | 0 |
+| `GaugeStatCard` | 1 — `value`, explicitly "the sole attach point" | 0 |
+| `HeatmapCard` | 1 — `values` grid (`rowLabels` is a presentational label, not counted) | 0 |
+| `LiveFeedCard` | 1 — `entries` (falls back to simulating from `initialEntries`/`generateEntry`) | 0 |
+| `NetworkPulseCard` | 1 — `nodes` + `edges` together, one topology signal per the card's own doc comment | 0 |
+| `ProcessTimelineCard` | 1 — `milestones` | 0 |
+| `RankedBarListCard` | 1 — `items` | 0 |
+| `StatSparkCard` | 1 — `series` | 0 |
+| `StatusGaugeCard` | 3 — `value` (dial reading), `status` (verdict label), `drivers` (ranked contributing factors) — **ambiguous**, see below | 0 |
+| `StatusQueueCard` | 1 — `items` (each item already bundles title/subtitle/status) | 0 |
+
+**Grouped by signals in:**
+- **1 signal (12 cards):** BalanceCard, InvestmentGrowthCard, PaymentCodeCard, TransactionListCard,
+  GaugeStatCard, HeatmapCard, LiveFeedCard, NetworkPulseCard, ProcessTimelineCard, RankedBarListCard,
+  StatSparkCard, StatusQueueCard
+- **2 signals (1 card):** PensionDonutCard
+- **3 signals (1 card):** StatusGaugeCard
+
+**Grouped by signals out:** all 14 cards — **0 signals out.** Every card today is a pure read-only
+display; none reports anything back upward yet. (`StatusQueueCard` is visually an "approval queue,"
+which might suggest a future `onDecide`-type output, but nothing like that exists in the code today —
+this audit records what is, not what should be.)
+
+**Ambiguous cases flagged for review, not resolved unilaterally:**
+- **`PaymentCodeCard`** — `amount`, `name`, `date` are three separate flat props with no bundling
+  object, unlike every other card above (which already has one array/object prop as its attach
+  point). Counted as 1 signal here because the three fields describe one payment record and would
+  realistically always arrive together from one source — but this is a judgment call, not something
+  the code itself states explicitly the way the other cards' doc comments do.
+- **`StatusGaugeCard`** — the component's own doc comment calls `value` "the attach point" (singular),
+  but `status` (required) and `drivers` (optional, a ranked list) are independently suppliable and
+  don't derive from `value` — they're genuinely separate signals. Counted as 3 here; flagging because
+  the existing code comment undercounts what's actually there.
+- **`dayLabels`** (BalanceCard) and **`rowLabels`** (HeatmapCard) — presentational label arrays paired
+  with a data array. Treated as part of the same signal as their data (not counted separately), but
+  could be argued as a second thin signal if labels and data legitimately come from different places
+  (e.g. fixed weekday names vs. a genuinely live series).
+
+## Framer marketplace license — checked, cleared (2026-12-18)
+
+Every free component on Framer's marketplace carries a license labeled "Limited." Read Framer's own
+Community Terms (section 7.3.1, "Limited Commercial License (Free Content)") to find out what that
+actually restricts:
+
+- **Allowed:** use and modify the free component in your own projects, including commercial ones;
+  use it for client work, as long as it's folded into a bigger end product (not handed over on its
+  own).
+- **Not allowed:** reselling/republishing the component itself as a standalone thing, posting it on
+  a competing marketplace, or using it to build your own rival component marketplace; claiming it as
+  your own original work.
+- It's licensed, not sold — the original creator keeps ownership of it either way.
+
+None of the "not allowed" items describe what this project is doing. We're not reselling Framer's
+components or standing up a competing marketplace — we're looking at a handful of them for ideas and
+writing our own original code to get a similar visual/interaction result, which this license doesn't
+even govern (copyright covers the actual code, not the underlying idea). So there's no license
+problem with studying any item on the shortlist below and rebuilding it our own way, per the
+existing rebuild-from-scratch rule above.
+
+One separate, per-item issue still stands: **Dark Mode Toggle**'s actual source is locked by its
+creator — Framer states outright it "cannot be viewed or edited." That's not a license restriction,
+it's the file itself being unreadable. For that one item specifically, there's nothing to read;
+the only option is watching how it behaves and reconstructing it from the outside, which is a
+different (slower, less certain) process than reading real source. Every other item below is a
+normal, readable free component with no such lock.
+
+## Framer shortlist selected for later ingestion (2026-12-18)
+
+User's picks from the curated Cards/Charts/Navigation/Buttons/Accordions/Effects lists, to study and
+rebuild (never copy directly — see the rule above) once work on this starts. Not yet touched —
+this is a backlog, logged here so it isn't lost.
+
+**Cards**
+1. [Orbit Project](https://www.framer.com/marketplace/components/orbit-project/) (Dmytri Ivanov) — smooth 3D project showcase for portfolios — **built, see below**
+2. [Office Location Card](https://www.framer.com/marketplace/components/office-location-card/) (felix strobel) — card for showcasing multiple office/business locations — **built, see below**
+3. [Milk Glass Folder](https://www.framer.com/marketplace/components/milk-glass-folder/) (KOJA Studios) — frosted-glass "folder" revealing a thumbnail grid — **built, see below**
+4. [Sticky Card Stack](https://www.framer.com/marketplace/components/sticky-card-stack/) (Pentaclay) — project cards that stack/stick as you scroll — **built, see below**
+5. [Card Stacker](https://www.framer.com/marketplace/components/card-stacker/) (Till Janek) — small deck of photo cards that fans out on hover/scroll — **built, see below**
+
+**Charts**
+1. [Bar Graph](https://www.framer.com/marketplace/components/bar-graph/) (Isaac) — animated bar graph built for dashboards — **built, see below**
+2. [Chart Visual](https://www.framer.com/marketplace/components/chart-visual/) (Bhargav) — bar/line/pie/doughnut/radar/polar-area, all in one component — **built, see below**
+3. [12 Cycle Diagram](https://www.framer.com/marketplace/components/12-cycle-diagram/) (BrandingUp) — auto-layout flywheel/loop diagram — **built, see below**
+
+**Navigation**
+1. [Ivory Navigation](https://www.framer.com/marketplace/components/ivory-navigation/) (Design Supply) — warm cream-toned nav bar — **built, see below**
+2. [Dynamic Island Nav](https://www.framer.com/marketplace/components/dynamic-island-nav/) (Matt) — floating nav bar that morphs, iPhone-Dynamic-Island style — **built, see below**
+3. [Sliding Pill Navbars](https://www.framer.com/marketplace/components/sliding-pill-navbars/) (Menu Only) — pill indicator gliding between links on a dark bar — **built, see below**
+4. [Liquid Glass Menu](https://www.framer.com/marketplace/components/liquid-glass-menu/) (Frame Agency) — dropdown nav with a refractive "liquid glass" effect — **built, see below**
+5. [Gooey Navbar](https://www.framer.com/marketplace/components/gooey-navbar/) (Can Çevik) — pill nav where the highlight stays visually "connected" between items — **built, see below**
+
+**Buttons**
+1. [Dark Mode Toggle](https://www.framer.com/marketplace/components/dark-mode-toggle/) (Joviseo KIM) — light/dark/system switch, 3 styles — **source locked, can't be read; behavior-only rebuild** — **built, see below**
+2. [Arrow Fill Button](https://www.framer.com/marketplace/components/arrow-fill-button/) (Hyperiux Vault) — pill CTA with circular hover-fill + swapping arrow — **built, see below**
+3. [Dot Button](https://www.framer.com/marketplace/components/dot-button/) (Zelo Studio) — minimal pill button with a dot accent — **built, see below**
+4. [Contact Button](https://www.framer.com/marketplace/components/contact-button/) (Yungcultr) — expands into a full contact card on click — **built, see below**
+5. [Shader Button](https://www.framer.com/marketplace/components/shader-button/) (Shouvik Biswas) — real-time animated light-band shader effect — **built, see below**
+6. [underline button](https://www.framer.com/marketplace/components/underline-button/) (Kimaya M) — animated underline-sweep on hover — **built, see below**
+7. [Glass Back Button](https://www.framer.com/marketplace/components/glass-back-button/) (Michał Wnuk) — frosted-glass back-navigation button — **built, see below**
+
+**Accordions**
+1. [Expand Image Cards](https://www.framer.com/marketplace/components/expand-image-cards/) (felix strobel) — image-led cards that expand to reveal details + CTA — **built, see below**
+2. [Review Accordion](https://www.framer.com/marketplace/components/review-accordion/) (Design Supply) — one-open-at-a-time testimonial accordion — **built, see below**
+
+**Effects**
+1. [Activity Badge](https://www.framer.com/marketplace/components/activity-badge/) (Nostromo Studio) — animated status dot (green/orange/red), pulse/shake/glow styles, marketed for dashboards/live-status UI — matches the "status" signal type from the data-contract discussion above. — **built, see below**
+
+### Built: Orbit Project → `ScrollOrbitGallery` (2026-12-18)
+
+First item off the shortlist, built from scratch (never the original source) per the rebuild rule
+above. Studied by reading the marketplace listing's own description and watching the live preview
+scroll through its full range — not by reading Framer's code, which stays inside the Framer canvas
+and wasn't inspected.
+
+- **Mechanic observed:** a section pinned across a few screens of scroll; tiles start scattered at
+  different depths/tilts/offsets and converge into a flat row as scroll progresses; a giant
+  low-contrast word sits behind them; a short caption fades in and out around the midpoint; on
+  small screens the whole scroll-jacked effect is dropped for a plain static grid.
+- **Rebuilt as:** [`src/components/sections/ScrollOrbitGallery/ScrollOrbitGallery.tsx`](../src/components/sections/ScrollOrbitGallery/ScrollOrbitGallery.tsx)
+  — a **page/section component** (per the three-level model above — this is a whole showcase
+  section, not a dashboard-sized card), using `framer-motion`'s `useScroll`/`useTransform` against
+  the project's own `GlassCard`-adjacent styling and the existing `MediaPlaceholder` primitive for
+  the image slot. No code, assets, or markup were taken from the original — only the technique.
+- **Signal count:** 1 signal in — `items?: {id,label,tone?,href?}[]`, one bundled array from one
+  source, per the locked signal-counting rule. 0 signals out (renders only, same as every other
+  component in the kit today).
+- **Extra discipline beyond the original:** respects `prefers-reduced-motion` (falls back to the
+  same static grid used on small screens) — the original component doesn't document this, added
+  here because it's a cheap, correct default for a scroll-jacking effect.
+- **Wired up for viewing** on the Library page (`/library`, new "Sections" heading) so it's visible
+  without hunting for it.
+- Verified visually at desktop width (scatter → converge works, matches the observed mechanic) and
+  at mobile width (falls back to the static 2-column grid, no leftover dead space). Typechecks clean.
+
+### Reuse strategy for the remaining 22 items (2026-12-18)
+
+Per the user's own instruction to minimize rebuild effort without ever reading/copying Framer's
+actual source: several shortlist items share one underlying interaction mechanic. Rather than N
+separate full rebuilds, those are built once as a parametrized component with thin named variants,
+and each marketplace item is still logged individually below, even where it points at a shared file.
+Everything below was studied the same way as Orbit Project — marketplace listing description + live
+preview behavior only, never Framer's actual source — and typechecks clean (`npx tsc --noEmit -p .`
+passes across the whole repo after every item below).
+
+### Built: Office Location Card → `LocationExplorerCard` (2026-12-18)
+
+- **Mechanic observed:** a left-hand list of office locations; selecting one swaps a detail panel
+  (address, phone, email, hours) on the right with a cross-fade.
+- **Rebuilt as:** [`src/components/cards/LocationExplorerCard/LocationExplorerCard.tsx`](../src/components/cards/LocationExplorerCard/LocationExplorerCard.tsx)
+  — a **card** (general-purpose, placed alongside `CreditCard`/`FeatureGridCard`, not under
+  `dashboard/`). Tab column stacks horizontally below `md`. Detail panel cross-fades via
+  `AnimatePresence mode="wait"`; phone/email render as real `tel:`/`mailto:` links.
+- **Signal count:** 1 in — `locations: {id,name,country?,address,phone?,email?,hours?,tone?}[]`, one
+  bundled array. 0 out.
+- **Wired up** on `/library` under the new "Framer-inspired primitives" heading. Verified at desktop
+  and mobile width — tab row goes horizontal on mobile, no overflow; clicking a tab cross-fades the
+  panel correctly.
+
+### Built: Milk Glass Folder → `CardFan` (variant="cover") (2026-12-18)
+### Built: Card Stacker → `CardFan` (variant="deck") (2026-12-18)
+
+Shared implementation (same mechanic: a small deck of cards that fans out from a stack) —
+[`src/components/primitives/CardFan/CardFan.tsx`](../src/components/primitives/CardFan/CardFan.tsx).
+
+- **Mechanic observed:** Milk Glass Folder shows a frosted-glass "cover" that, on click, fades away
+  to reveal a fanned deck underneath. Card Stacker skips the cover and fans the deck directly on
+  hover. Both are the same card-positioning math (rotation/offset/lift computed from array index and
+  an open/closed or hovered state) with a different trigger and an optional cover layer.
+- **Rebuilt as:** one primitive, `variant: "cover" | "deck"`, placed under `primitives/` (self-contained
+  widget, not a page section).
+- **Signal count:** 1 in — `items: {id,label,tone?,href?}[]`. 0 out.
+- **Bugs caught while writing (before typecheck):** an unnecessary per-card `layoutId` that could
+  fight with the explicit `animate` x/y/rotate transform — removed; the resulting unused `useId()`
+  import/variable — removed.
+- **Wired up** on `/library` as two separate cards (`CardFan (cover)`, `CardFan (deck)`) so both
+  variants are visible side by side. Verified: clicking the Milk Glass Folder cover fades it out and
+  reveals the fanned deck underneath; Card Stacker's deck fans on hover with no click needed.
+
+### Built: Sticky Card Stack → `StickyCardStack` (2026-12-18)
+
+- **Mechanic observed:** full-bleed section; each project card slides up and pins via `position:
+  sticky`, with earlier cards staying visible (slightly scaled/dimmed) behind the newest as the next
+  one arrives.
+- **Rebuilt as:** [`src/components/sections/StickyCardStack/StickyCardStack.tsx`](../src/components/sections/StickyCardStack/StickyCardStack.tsx)
+  — a **section** (scroll-driven, full-bleed, same tier as `ScrollOrbitGallery`). Per-card
+  `useScroll`/`useTransform` drives scale/opacity; each card's sticky `top` is offset slightly more
+  than the last so the stack reads as depth.
+- **Signal count:** 1 in — `items?: {id,title,text,tone?}[]` (defaults provided). 0 out.
+- **Extra discipline:** `useReducedMotion` swaps the whole sticky-pin mechanic for a plain stacked
+  list under reduced motion, rather than just disabling the scale/opacity animation — the sticky
+  positioning itself is the "motion" here, not just the transform.
+- **Wired up** directly on `/library` under "Sections" (full-bleed, not boxed into the card grid).
+  Verified at desktop and mobile — cards pin and stack correctly, no overflow at mobile width.
+
+### Built: Bar Graph → `BarGraphCard` (2026-12-18)
+
+- **Mechanic observed:** vertical bar chart, bars animate up into place once scrolled into view.
+- **Rebuilt as:** [`src/components/cards/dashboard/BarGraphCard.tsx`](../src/components/cards/dashboard/BarGraphCard.tsx)
+  — a dashboard-style data card, placed under `cards/dashboard/` alongside `PensionDonutCard`.
+- **Signal count:** 1 in — `bars?: {label,value,color?}[]` (defaults provided). 0 out.
+- **Bug caught before typecheck:** the bar height was first animated as a percentage string inside a
+  flex column child with no explicit height — CSS percentages don't resolve against an `auto`-height
+  ancestor, so every bar would have rendered at 0 height. Fixed by computing bare-number pixel heights
+  in JS and giving the column wrapper `h-full` + `justify-end` so the bar+label stay bottom-anchored
+  as the bar grows upward. (Same bug class as the `ScrollOrbitGallery` mobile-height issue — watched
+  for deliberately on this item.)
+- **Wired up** on `/library`. Verified: bars rise into place on scroll with correct relative heights.
+
+### Built: Chart Visual → `ChartVisualCard` (2026-12-18)
+
+- **Mechanic observed:** one dataset, switchable between several chart renderers (bar/line/pie/
+  doughnut/radar/polar-area in the original).
+- **Rebuilt as:** [`src/components/cards/dashboard/ChartVisualCard.tsx`](../src/components/cards/dashboard/ChartVisualCard.tsx),
+  `type: "bar" | "line" | "donut"`.
+- **Disclosed scope-down:** 3 renderers built, not 6 — bar and line cover the two fundamentally
+  different SVG techniques (rects vs. an animated `<polyline>` with `pathLength`), and donut reuses
+  the kit's existing `LiveDonut` rather than writing a 4th renderer from scratch; pie/radar/polar-area
+  would each be a new geometry with no new technique to show for it, so left out as a judgment call.
+- **Signal count:** 1 in — `points: {label,value,color?}[]`. 0 out.
+- **Wired up** as three cards on `/library` (bar, line, donut) sharing the same dataset so the
+  renderers are easy to compare. Verified: all three render correctly with matching colors/labels;
+  line draws in via `whileInView`.
+
+### Built: 12 Cycle Diagram → `CycleDiagram` (2026-12-18)
+
+- **Mechanic observed:** N steps placed evenly around a ring (flywheel/loop diagram); hovering or
+  focusing a step fades the others and shows that step's title/description in the center.
+- **Rebuilt as:** [`src/components/primitives/CycleDiagram/CycleDiagram.tsx`](../src/components/primitives/CycleDiagram/CycleDiagram.tsx).
+  Step positions are computed purely from `angle = sign * (2π * i / steps.length) - π/2` (no fixed
+  12-step assumption, despite the marketplace name — works for any step count), placed via absolute
+  `left`/`top` + a `-translate-x-1/2 -translate-y-1/2` center offset. `direction: "clockwise" |
+  "counterclockwise"` flips the sign.
+- **Signal count:** 1 in — `steps: {id,title,description,color?}[]`. 0 out.
+- **Wired up** on `/library`. Verified: 8-step ring renders correctly spaced; hovering a step fades
+  the rest and shows its detail centered in the ring.
+
+### Built: Dynamic Island Nav → `PillNav` (variant="island") (2026-12-18)
+### Built: Sliding Pill Navbars → `PillNav` (variant="sliding") (2026-12-18)
+### Built: Gooey Navbar → `PillNav` (variant="gooey") (2026-12-18)
+
+Shared implementation (same underlying mechanic: an active-item indicator sliding between nav links
+via Framer Motion's shared-layout `layoutId`) —
+[`src/components/primitives/PillNav/PillNav.tsx`](../src/components/primitives/PillNav/PillNav.tsx).
+
+- **Mechanic observed:** Sliding Pill Navbars is the base case — a pill glides between links on a
+  dark bar, with the label text inverting to stay legible right at the pill's edge. Dynamic Island
+  Nav is the same pill, plus the whole bar collapses to a compact dot on scroll-down and expands
+  again on scroll-up. Gooey Navbar renders every pill/joint as one continuous SVG path built from
+  circle-tangent fillets, so the highlight always looks "connected" even mid-slide.
+- **Text-invert technique:** every label gets `mix-blend-mode: difference` with white text, not just
+  the active one. This was a deliberate refinement after noticing that during the pill's spring
+  transition it visually slides underneath neighboring (inactive) labels too — only applying the
+  blend mode to every label makes those letters invert correctly as the pill passes beneath them,
+  which is the actual "ink" effect Sliding Pill Navbars is known for.
+- **Disclosed scope-down:** Gooey Navbar's true SVG-fillet-geometry joins (computed tangent-circle
+  paths) are out of scope. This approximates the "stays visually connected" impression with a soft
+  blurred halo that tracks the cursor across the row — a disclosed simplification, not the same
+  technique as the original.
+- **Bug caught before typecheck:** a hardcoded `layoutId` would conflict if `PillNav` is ever rendered
+  twice on one page — namespaced with `useId()` (same class of bug already caught once on
+  `ThemeSwitcher`).
+- **Signal count:** 1 in — `items: {id,label,href?}[]`. 0 out.
+- **Wired up** on `/library` as three cards, one per variant. Verified: sliding and gooey variants
+  show the correct pill + inverted text on both the dark bar and the pill itself in both themes;
+  island variant collapses to a dot in response to page scroll (confirmed reactive to `scrollY`,
+  though in this grid demo it isn't pinned, so it reacts to the whole page's scroll rather than its
+  own sticky position — accurate component behavior, just worth noting for the demo context).
+
+### Built: Ivory Navigation → `MegaMenuNav` (2026-12-18)
+
+- **Mechanic observed:** warm, cream-toned nav bar with a mega-menu dropdown (multi-column links +
+  an image strip) plus two smaller dropdowns, and a mobile drawer.
+- **Rebuilt as:** [`src/components/primitives/MegaMenuNav/MegaMenuNav.tsx`](../src/components/primitives/MegaMenuNav/MegaMenuNav.tsx).
+- **Disclosed scope-down:** one mega dropdown built, not "mega menu + two smaller dropdowns" — the
+  extra dropdowns are the same disclosure mechanic repeated, not a new one, so building a second and
+  third would be pure duplication with no new technique.
+- **Signal count:** 1 in — `columns: {heading, links:{label,href?}[]}[]` (plus optional flat
+  `simpleLinks`), one bundled set. 0 out.
+- **Bug caught via console, not typecheck:** the mobile drawer flattened all links with `key=
+  {link.label}` — the demo data reused "Pricing" as both a mega-column link and a simple link,
+  producing a real React duplicate-key console error. Fixed by keying on `${label}-${index}` instead,
+  which is also the more robust general pattern (any caller could plausibly repeat a label across
+  columns). Caught by checking the browser console after wiring into the Library page, not by
+  typecheck — a reminder that typecheck alone doesn't catch runtime/key issues.
+- **Wired up** directly on `/library` under "Sections" (full-bleed nav bar, not boxed into the grid).
+  Verified at desktop (mega dropdown opens, 3-column layout + image strip) and mobile (collapses to
+  hamburger, drawer opens as a 2-column link grid, closes via the X).
+
+### Built: Liquid Glass Menu → `LiquidGlassMenu` (2026-12-18)
+
+- **Mechanic observed:** a trigger button opens a frosted-glass dropdown panel; a highlight follows
+  whichever row is hovered.
+- **Rebuilt as:** [`src/components/primitives/LiquidGlassMenu/LiquidGlassMenu.tsx`](../src/components/primitives/LiquidGlassMenu/LiquidGlassMenu.tsx).
+  Reuses the same `layoutId` sliding-highlight technique as `PillNav` rather than a new one; the glass
+  surface is composed directly with `backdrop-blur`/border/shadow utility classes rather than
+  importing `GlassCard` (a dropdown panel needs absolute positioning `GlassCard` doesn't assume).
+- **Signal count:** 1 in — `items: {id,label,href?}[]`. 0 out.
+- **Wired up** on `/library`. Verified: trigger opens the panel, hovering a row shows the sliding
+  highlight moving between rows correctly.
+
+### Built: Dark Mode Toggle → `ThemeSwitcher` (2026-12-18)
+
+- **Mechanic observed:** light/dark/system switch, offered in 3 visual styles (switch, icon button,
+  segmented control).
+- **Rebuilt as:** [`src/components/primitives/ThemeSwitcher/ThemeSwitcher.tsx`](../src/components/primitives/ThemeSwitcher/ThemeSwitcher.tsx),
+  `variant: "switch" | "button" | "segmented"`. Sits on top of the kit's existing `useTheme()`/
+  `ThemeProvider` without modifying that shared file.
+- **Source locked on Framer — behavior-only rebuild,** per the shortlist note.
+- **Disclosed scope-down:** "System" resolves once via `window.matchMedia("(prefers-color-scheme:
+  dark)")` at the moment it's selected, then calls the existing `toggle()` if needed — it does **not**
+  keep live-following OS changes afterward. Judged too risky/broad a change for a locked-source,
+  behavior-only rebuild to touch the shared `ThemeProvider`'s persistence/effect logic.
+- **Bug caught before typecheck:** the segmented variant's sliding highlight used a hardcoded
+  `layoutId="theme-switcher-pill"`, which would break if rendered twice on one page — fixed with
+  `useId()`.
+- **Signal count:** 0 signals in (reads the existing theme context directly, nothing passed in). 0 out.
+- **Wired up** on `/library` showing all three variants together. Verified in both themes: segmented
+  highlight slides correctly, switch/button variants reflect and change the live theme.
+
+### Built: Arrow Fill Button, Dot Button, underline button, Glass Back Button → `HoverButtons` (2026-12-18)
+
+Four marketplace items, one file — each is a small CTA button sharing a base pill shape with its own
+hover micro-interaction —
+[`src/components/primitives/HoverButtons/HoverButtons.tsx`](../src/components/primitives/HoverButtons/HoverButtons.tsx):
+`ArrowFillButton` (circular fill expands from behind the label on hover, arrow swaps via
+`AnimatePresence`), `DotButton` (pill + small accent dot), `UnderlineButton` (CSS `scale-x-0` →
+`scale-x-100` underline sweep via Tailwind `group-hover`), `GlassBackButton` (frosted-glass pill with
+a ← icon, composed directly with the same glass-surface utility classes as `LiquidGlassMenu` rather
+than importing `GlassCard`).
+
+- **Signal count (each):** 0 in (styled wrapper around `children`/label text), 0 out (plain buttons/
+  links, `onClick` left to the caller like any other button primitive).
+- **Wired up** on `/library` as one card showing all four side by side. Verified: each hover
+  micro-interaction plays correctly (fill expand, underline sweep visible in a static screenshot as
+  the resting/hover states, back-arrow pill renders with the expected frosted surface).
+
+### Built: Contact Button → `ContactButton` (2026-12-18)
+
+- **Mechanic observed:** a small pill that morphs into a full contact card (name, role, avatar,
+  email, CTA) on click.
+- **Rebuilt as:** [`src/components/primitives/ContactButton/ContactButton.tsx`](../src/components/primitives/ContactButton/ContactButton.tsx).
+  Outer `motion.div layout` morphs the shape; inner header uses `layout="position"` so it doesn't
+  visually jump during the expand; `MediaPlaceholder tone="violet"` stands in for the avatar.
+- **Signal count:** 1 in — `{name, role, email, ctaLabel?}`, one bundled object. 0 out.
+- **Bug caught before typecheck:** referenced a nonexistent Tailwind class `animate-ping-slow` —
+  replaced with the real built-in `animate-pulse`.
+- **Wired up** on `/library`. Verified: click morphs the pill into the full card and back.
+
+### Built: Shader Button → `ShaderButton` (2026-12-18)
+
+- **Mechanic observed:** a button with a real-time animated light-band shader running across its
+  surface (the original renders it as a live GPU/GLSL shader node).
+- **Rebuilt as:** [`src/components/primitives/ShaderButton/ShaderButton.tsx`](../src/components/primitives/ShaderButton/ShaderButton.tsx).
+- **Disclosed scope-down:** approximated with a CSS `linear-gradient` + `background-position`
+  keyframe (`.shader-button-bands` in `src/index.css`) rather than WebGL/GLSL — a genuinely different
+  technique, not a shader, but a close enough visual read for a CTA button. Includes a
+  `prefers-reduced-motion` override that freezes the gradient position instead of animating it.
+- **Signal count:** 0 in (styled wrapper around `children`), 0 out.
+- **Wired up** on `/library`. Verified: gradient bands render with the kit's amber/coral/violet
+  palette; animation present (confirmed via the CSS, not visible in a static screenshot).
+
+### Built: Expand Image Cards → `ExpandImageCards` (2026-12-18)
+
+- **Mechanic observed:** a horizontal row of narrow image cards; clicking one grows it to reveal a
+  title/description/CTA while the others narrow.
+- **Rebuilt as:** [`src/components/primitives/ExpandImageCards/ExpandImageCards.tsx`](../src/components/primitives/ExpandImageCards/ExpandImageCards.tsx).
+  Row becomes a vertical stack below `md` (same selection state, laid out differently, not a second
+  implementation).
+- **Signal count:** 1 in — `items: {id,title,description,ctaLabel?,href?,tone?}[]`. 0 out.
+- **Bug caught via mobile visual check, not typecheck:** the collapsed-tile label's writing-mode
+  classes were backwards — `vertical-rl` below `md` (where tiles stack as wide, short bars, so
+  horizontal text reads naturally) and `horizontal-tb` at `md`+ (where tiles are narrow, tall columns,
+  where vertical text reads naturally). Swapped. This only surfaced by actually resizing to mobile
+  width and looking at it — typecheck and desktop-only review both missed it.
+- **Wired up** on `/library` as a 3-wide span. Verified at desktop (click switches the expanded tile)
+  and mobile (stacks vertically, collapsed labels now read horizontally as intended).
+
+### Built: Review Accordion → `ReviewAccordion` (2026-12-18)
+
+- **Mechanic observed:** one-open-at-a-time testimonial accordion with a star rating per review.
+- **Rebuilt as:** [`src/components/primitives/ReviewAccordion/ReviewAccordion.tsx`](../src/components/primitives/ReviewAccordion/ReviewAccordion.tsx)
+  — the same open-index + `AnimatePresence` height/opacity pattern as the existing `FAQAccordion`,
+  deliberately **not** abstracted into a shared base: the row content/shape differs enough and the
+  pattern is short, so three similar lines beat a premature shared component here.
+- **Signal count:** 1 in — `reviews: {name,rating,quote}[]`. 0 out.
+- **Wired up** on `/library` as a 2-wide span. Verified: opening one review closes any other that was
+  open; star rating renders via `"★".repeat(rating)`.
+
+### Built: Activity Badge → `ActivityBadge` (2026-12-18)
+
+- **Mechanic observed:** animated status dot (green/orange/red) with pulse/shake/glow motion styles,
+  marketed for dashboard/live-status UI.
+- **Rebuilt as:** [`src/components/primitives/ActivityBadge/ActivityBadge.tsx`](../src/components/primitives/ActivityBadge/ActivityBadge.tsx).
+  Pulse reuses Tailwind's built-in `animate-ping`; shake/glow are new plain CSS `@keyframes` + named
+  classes in `src/index.css` (`.activity-badge-shake` / `.activity-badge-glow`), matching the kit's
+  existing `.animate-marquee`/`.animate-network-pulse` convention rather than Tailwind arbitrary-value
+  syntax — both with a `prefers-reduced-motion` override that disables the animation.
+- **Signal count:** 1 in — `status: "good"|"warning"|"critical"`. 0 out. Matches the "status" signal
+  type called out in the shortlist note above.
+- **Bug caught before typecheck:** the glow variant's `box-shadow: ... currentColor` needs
+  `style.color` set, not just `style.background` — without it, `currentColor` would have resolved to
+  the inherited (black) text color instead of the status color. Added `color` to the inline style.
+- **Wired up** on `/library` showing all three motion styles across the three statuses. Verified: all
+  three render with the correct per-status colors.
+
+## Card vs. subcomponent — the connector-matching rule (locked, 2026-12-18)
+
+Pins down, in plain terms, exactly where the line sits between a card component and a subcomponent
+(the two terms from "The three core component levels" above), and how the two are supposed to fit
+together. Final for now — revisit only if a real case breaks it.
+
+- **Subcomponent = the thing that actually displays the data.** A pie chart, a bar graph, a single
+  number readout, a list. It takes data as its own props and renders it. Nothing about it is a
+  container.
+- **Card = a container around one or more subcomponents.** Border, padding, title, maybe a footer —
+  chrome, not data-rendering. The card doesn't draw anything itself; it has an INPUT side (the
+  signals it receives from outside) and an OUTPUT side (events it can fire back out, same as the
+  signal-count rule above), and its job is to take what arrives on INPUT and route each piece into
+  whichever subcomponent slot needs it.
+- **The card's connector count is dictated by what its subcomponent needs, not picked freely.** A
+  pie-chart subcomponent that displays 4 distinct segments needs 4 separate data connectors on the
+  card wrapping it — one pipeline per segment — not one lump. A 2-segment donut pairs with a
+  2-connector card; a single-number subcomponent pairs with a 1-connector card. Two cards that wrap
+  visually near-identical pie-chart subcomponents but feed 4 segments vs. 6 are different card types
+  (4-connector vs. 6-connector), even though they look almost the same.
+- **How this sits next to the signal-counting rule above:** that rule already allows several related
+  values to collapse into *one* signal when they arrive together from one source (`PensionDonutCard`'s
+  `segments` array is counted as 1 signal on exactly that basis). The 4-connector pie-chart case here
+  is the other branch of that same rule: it applies when each segment is a genuinely independent
+  source, not a bundle. Which branch a given card falls into is a per-card judgment call, same as the
+  other ambiguous cases already flagged in the signal-count audit — not resolved in general here.
+
+**Open / not yet tested:** this hasn't been checked yet against a real multi-source card (one where
+the segments actually do come from independently live-updating feeds rather than one simulated
+array). Revisit if/when one gets built and the two branches above need to be told apart in practice.
+
+## Card = subcomponent, final naming model (locked, 2026-12-19)
+
+**Supersedes "Card vs. subcomponent — the connector-matching rule (locked, 2026-12-18)" directly
+above** — two things in that section turned out to be wrong, caught in discussion the next day. The
+corrected model below is final; the section above stays in place as history, not as current
+guidance (this doc doesn't rewrite history, it appends corrections).
+
+**What was wrong:**
+1. That section said a card's connector count comes from whether its subcomponent's data is "bundled
+   from one source" vs. "independently sourced." **That's the wrong test.** Source count and
+   data-point count never matter. The only thing that changes connector count is whether the
+   incoming data is genuinely a different *type*, not how many values arrive or how many places they
+   came from. Worked examples from the correction:
+   - A sentiment card with positive / negative / neutral message counts is **3 signals** — three
+     distinct types — regardless of whether there are 10 positive messages or 10,000. Volume never
+     adds a signal.
+   - A customer-feedback card is **1 signal**, even though entries arrive from hundreds of different
+     individual people — they're all the same *type* of thing (a feedback entry), just many
+     instances of it.
+2. That section treated "card" and "subcomponent" as two separately composable, separately *named*
+   layers — a generic `Card4`-style wrapper that different content gets plugged into. **That's also
+   dropped.** A subcomponent never exists without its own container; chrome and content ship fused
+   as one piece, always. There is no standalone, reusable "Card" identity to separately name.
+
+**The corrected model:**
+- Every built thing is *classified* as "a card component" (container + data-display fused together,
+  never shipped separately) but *named* the way a subcomponent would be:
+  `<Function><Variant>C<Connectors>`.
+  - **Function** — a plain word for what it does: PieChart, BarChart, LineChart, Gauge, Donut,
+    Sparkline, Badge, List, Heatmap, Timeline, Queue, etc. No finance flavor in the name itself —
+    that stays in demo content only, per the kit's topic-agnostic rule.
+  - **Variant** — which distinct design of that function this is (1, 2, 3…), in build order.
+  - **C + Connectors** — how many connectors it needs, counted by the corrected type-based rule
+    above.
+  - Example: `PieChart1C4` — the first pie-chart design, built for 4 distinct-type connectors. A
+    second, differently-designed pie chart built for 2 connectors is `PieChart2C2`.
+- **Blank / placeholder cards.** A reserved, content-less shell per connector count — the right
+  number of connector slots already wired in, a placeholder picture standing in for whatever
+  subcomponent eventually goes there, meant to be repurposed later instead of building the plumbing
+  from scratch each time. Named the same way, with `Placeholder` as the Function: `Placeholder1C4`,
+  `Placeholder1C2`, etc. Reuses the existing `MediaPlaceholder` primitive's look rather than
+  inventing a new placeholder visual.
+
+**Not resolved here, carried forward as an open item:** whether `PensionDonutCard`'s `segments` prop
+is 1 signal (one array of same-type slice objects) or N signals (N distinct named categories) under
+the corrected type-based test — still a per-card judgment call, to be settled case by case during
+the upcoming library audit, not decided in general here.
+
+**Next step:** audit everything currently in `src/components/cards/` and the primitives/sections
+built from the Framer/GitHub shortlists against this naming model and the corrected signal rule, and
+report what needs renaming or reclassifying before touching any files.

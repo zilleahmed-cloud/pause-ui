@@ -1,0 +1,20 @@
+[
+  {
+    "hash": "f3f4f4c",
+    "date": "2026-12-10T20:02:29+03:00",
+    "subject": "Reorganize components into layout/sections/cards/primitives",
+    "body": "Flat src/components/ had 26 sibling folders with no grouping. Split\ninto four categories matching the card-units/page-units split already\nplanned for the pause-ui package: layout/ (Navbar, Footer), sections/\n(Hero, CTABanner, PricingSection, etc.), cards/ (CreditCard,\nPricingCard, dashboard-cards, live-data cards), primitives/ (PillButton,\nMarquee, RevealOnScroll, etc.). theme/, dev/, lib/, and pages/ were\nalready sensibly grouped and are unchanged.",
+    "filesChanged": 56,
+    "insertions": 107,
+    "deletions": 107
+  },
+  {
+    "hash": "db68599",
+    "date": "2026-12-10T20:00:55+03:00",
+    "subject": "Initial commit: baseline before component folder reorganization",
+    "body": "",
+    "filesChanged": 84,
+    "insertions": 6888,
+    "deletions": 0
+  }
+]

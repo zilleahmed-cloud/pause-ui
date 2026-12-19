@@ -97,6 +97,59 @@ body {
   animation: network-pulse-travel 2.4s linear infinite;
 }
 
+@keyframes activity-badge-glow {
+  0%, 100% { box-shadow: 0 0 2px 0px currentColor; opacity: 0.85; }
+  50% { box-shadow: 0 0 10px 3px currentColor; opacity: 1; }
+}
+
+.activity-badge-glow {
+  color: inherit;
+  animation: activity-badge-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes activity-badge-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+.activity-badge-shake {
+  animation: activity-badge-shake 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-badge-glow,
+  .activity-badge-shake {
+    animation: none;
+  }
+}
+
+@keyframes shader-button-bands-shift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.shader-button-bands {
+  background: linear-gradient(
+    120deg,
+    #1a1a1d 0%,
+    var(--color-violet) 20%,
+    #1a1a1d 40%,
+    var(--color-coral) 60%,
+    #1a1a1d 80%,
+    var(--color-amber) 100%
+  );
+  background-size: 300% 100%;
+  animation: shader-button-bands-shift 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shader-button-bands {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}
+
 @keyframes network-radar-ping {
   0% {
     r: 6;

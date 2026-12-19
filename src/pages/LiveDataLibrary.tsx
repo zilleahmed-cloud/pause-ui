@@ -14,6 +14,23 @@ import { NetworkPulseCard } from "../components/cards/live/NetworkPulseCard";
 import { ProcessTimelineCard } from "../components/cards/live/ProcessTimelineCard";
 import { StatusGaugeCard } from "../components/cards/live/StatusGaugeCard";
 import { GlassCard } from "../components/cards/GlassCard/GlassCard";
+import { ScrollOrbitGallery } from "../components/sections/ScrollOrbitGallery/ScrollOrbitGallery";
+import { StickyCardStack } from "../components/sections/StickyCardStack/StickyCardStack";
+import { LocationExplorerCard } from "../components/cards/LocationExplorerCard/LocationExplorerCard";
+import { CardFan } from "../components/primitives/CardFan/CardFan";
+import { CycleDiagram } from "../components/primitives/CycleDiagram/CycleDiagram";
+import { MegaMenuNav } from "../components/primitives/MegaMenuNav/MegaMenuNav";
+import { PillNav } from "../components/primitives/PillNav/PillNav";
+import { LiquidGlassMenu } from "../components/primitives/LiquidGlassMenu/LiquidGlassMenu";
+import { ThemeSwitcher } from "../components/primitives/ThemeSwitcher/ThemeSwitcher";
+import { ArrowFillButton, DotButton, UnderlineButton, GlassBackButton } from "../components/primitives/HoverButtons/HoverButtons";
+import { ContactButton } from "../components/primitives/ContactButton/ContactButton";
+import { ShaderButton } from "../components/primitives/ShaderButton/ShaderButton";
+import { ExpandImageCards } from "../components/primitives/ExpandImageCards/ExpandImageCards";
+import { ReviewAccordion } from "../components/primitives/ReviewAccordion/ReviewAccordion";
+import { ActivityBadge } from "../components/primitives/ActivityBadge/ActivityBadge";
+import { BarGraphCard } from "../components/cards/dashboard/BarGraphCard";
+import { ChartVisualCard } from "../components/cards/dashboard/ChartVisualCard";
 import {
   BalanceCard,
   PaymentCodeCard,
@@ -21,6 +38,65 @@ import {
   TransactionListCard,
   PensionDonutCard,
 } from "../components/cards/dashboard";
+
+const officeLocations = [
+  { id: "ny", name: "New York", country: "USA", address: "88 Spring Street, New York", phone: "+1 212 555 0148", email: "ny@brandmark.co", hours: "Mon–Fri, 9–6", tone: "amber" as const },
+  { id: "ldn", name: "London", country: "UK", address: "14 Carnaby Street, London", phone: "+44 20 7946 0958", email: "ldn@brandmark.co", hours: "Mon–Fri, 9–5:30", tone: "coral" as const },
+  { id: "tok", name: "Tokyo", country: "Japan", address: "3-1 Marunouchi, Chiyoda", email: "tok@brandmark.co", hours: "Mon–Fri, 9–6", tone: "violet" as const },
+];
+
+const fanItems = [
+  { id: "1", label: "Interior 01", tone: "amber" as const },
+  { id: "2", label: "Interior 02", tone: "coral" as const },
+  { id: "3", label: "Interior 03", tone: "violet" as const },
+  { id: "4", label: "Interior 04", tone: "neutral" as const },
+];
+
+const cycleSteps = Array.from({ length: 8 }, (_, i) => ({
+  id: `step-${i}`,
+  title: `Stage ${i + 1}`,
+  description: "A short description of what happens at this stage.",
+  color: ["var(--color-amber)", "var(--color-coral)", "var(--color-violet)"][i % 3],
+}));
+
+const megaColumns = [
+  { heading: "Product", links: [{ label: "Overview" }, { label: "Pricing" }, { label: "Changelog" }] },
+  { heading: "Studio", links: [{ label: "Work" }, { label: "Process" }, { label: "Team" }] },
+  { heading: "Resources", links: [{ label: "Guides" }, { label: "Blog" }, { label: "Support" }] },
+];
+
+const pillNavItems = [
+  { id: "index", label: "Index" },
+  { id: "work", label: "Work" },
+  { id: "studio", label: "Studio" },
+  { id: "contact", label: "Contact" },
+];
+
+const glassMenuItems = [
+  { id: "guides", label: "Guides" },
+  { id: "api", label: "API Reference" },
+  { id: "changelog", label: "Changelog" },
+  { id: "support", label: "Support" },
+];
+
+const expandCards = [
+  { id: "a", title: "For Teams", description: "Coordinate work across a growing team.", ctaLabel: "Explore", tone: "amber" as const },
+  { id: "b", title: "For Founders", description: "Move fast without losing track of detail.", ctaLabel: "Explore", tone: "coral" as const },
+  { id: "c", title: "For Agencies", description: "Run multiple client engagements at once.", ctaLabel: "Explore", tone: "violet" as const },
+];
+
+const reviewList = [
+  { name: "Priya Shah", rating: 5, quote: "Rolled this out to the whole team in an afternoon." },
+  { name: "Jordan Lee", rating: 4, quote: "Exactly the kind of consistency we were missing." },
+  { name: "Mia Chen", rating: 5, quote: "Our new hires ramp up noticeably faster now." },
+];
+
+const chartPoints = [
+  { label: "Q1", value: 0.4, color: "var(--color-amber)" },
+  { label: "Q2", value: 0.75, color: "var(--color-coral)" },
+  { label: "Q3", value: 0.55, color: "var(--color-violet)" },
+  { label: "Q4", value: 0.9, color: "var(--color-amber)" },
+];
 
 function Card({ name, description, children, className }: { name: string; description: string; children: React.ReactNode; className?: string }) {
   return (
@@ -232,6 +308,120 @@ export function LiveDataLibrary() {
           <LiveFeedCard title="Account Alerts" initialEntries={[generateAlert(), generateAlert()]} generateEntry={generateAlert} intervalMs={2600} maxItems={4} />
         </Card>
       </div>
+      </div>
+
+      <div className="mx-auto max-w-[1280px] px-6">
+        <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Sections</h2>
+        <p className="mt-2 text-left text-sm text-white/50 light:text-black/50">
+          <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">ScrollOrbitGallery</code>,{" "}
+          <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">StickyCardStack</code>,{" "}
+          <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">MegaMenuNav</code> — all scroll-pinned or full-bleed, keep scrolling through them.
+        </p>
+      </div>
+      <ScrollOrbitGallery />
+      <StickyCardStack />
+      <MegaMenuNav columns={megaColumns} simpleLinks={[{ label: "Pricing" }, { label: "Login" }]} />
+
+      <div className="mx-auto max-w-[1280px] px-6">
+        <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Framer-inspired primitives</h2>
+        <p className="mt-2 max-w-xl text-left text-sm text-white/50 light:text-black/50">
+          Studied from Framer marketplace listings, then rebuilt from scratch per the project's own
+          rule — see <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">docs/component-architecture.md</code> for what each one was built from and any scope calls made along the way.
+        </p>
+        <div className="mt-6 grid gap-6 md:grid-cols-3">
+          <Card name="LocationExplorerCard" description="Office Location Card — tabbed location switcher with cross-fading detail panel.">
+            <LocationExplorerCard locations={officeLocations} />
+          </Card>
+
+          <Card name="CardFan (cover)" description="Milk Glass Folder — frosted front; click to fan the deck open.">
+            <CardFan items={fanItems} variant="cover" coverLabel="Interiors" />
+          </Card>
+
+          <Card name="CardFan (deck)" description="Card Stacker — hover to fan the deck directly.">
+            <CardFan items={fanItems} variant="deck" />
+          </Card>
+
+          <Card name="BarGraphCard" description="Bar Graph — bars rise into place on scroll-into-view.">
+            <BarGraphCard />
+          </Card>
+
+          <Card name="ChartVisualCard (bar/line/donut)" description="Chart Visual — one dataset, three switchable renderers (scoped from six).">
+            <div className="flex flex-col gap-4">
+              <ChartVisualCard type="bar" points={chartPoints} label="Bar" />
+            </div>
+          </Card>
+
+          <Card name="ChartVisualCard (line)" description="Same dataset, line renderer.">
+            <ChartVisualCard type="line" points={chartPoints} label="Line" />
+          </Card>
+
+          <Card name="ChartVisualCard (donut)" description="Same dataset, donut renderer (reuses LiveDonut).">
+            <ChartVisualCard type="donut" points={chartPoints} label="Donut" />
+          </Card>
+
+          <Card name="CycleDiagram" description="12 Cycle Diagram — steps placed evenly around a circle; hover to open a step." className="md:col-span-2">
+            <CycleDiagram steps={cycleSteps} size={280} />
+          </Card>
+
+          <Card name="ThemeSwitcher (segmented / switch / button)" description="Dark Mode Toggle — behavior-only rebuild (source was locked); sits on the kit's existing theme context.">
+            <div className="flex flex-col items-center gap-4">
+              <ThemeSwitcher variant="segmented" />
+              <div className="flex items-center gap-4">
+                <ThemeSwitcher variant="switch" />
+                <ThemeSwitcher variant="button" />
+              </div>
+            </div>
+          </Card>
+
+          <Card name="PillNav (sliding)" description="Sliding Pill Navbars — shared-layout pill, text inverts via mix-blend-mode.">
+            <PillNav items={pillNavItems} variant="sliding" defaultActiveId="work" />
+          </Card>
+
+          <Card name="PillNav (gooey)" description="Gooey Navbar — CSS blur-halo approximation of the original's true SVG fillet-path joins.">
+            <PillNav items={pillNavItems} variant="gooey" defaultActiveId="studio" />
+          </Card>
+
+          <Card name="PillNav (island)" description="Dynamic Island Nav — scroll down to collapse it, scroll up to expand.">
+            <PillNav items={pillNavItems} variant="island" defaultActiveId="index" />
+          </Card>
+
+          <Card name="LiquidGlassMenu" description="Liquid Glass Menu — frosted dropdown, sliding row highlight.">
+            <LiquidGlassMenu items={glassMenuItems} />
+          </Card>
+
+          <Card name="Hover buttons" description="Arrow Fill, Dot, Underline, Glass Back — one hover micro-interaction each.">
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <ArrowFillButton>Get started</ArrowFillButton>
+              <DotButton>Learn more</DotButton>
+              <UnderlineButton>View case study</UnderlineButton>
+              <GlassBackButton />
+            </div>
+          </Card>
+
+          <Card name="ContactButton" description="Contact Button — morphs into a contact card on click.">
+            <ContactButton name="Priya Shah" role="Studio Lead" email="priya@brandmark.co" ctaLabel="Hire me" />
+          </Card>
+
+          <Card name="ShaderButton" description="Shader Button — CSS gradient-band approximation of the original's live GPU shader.">
+            <ShaderButton>Launch</ShaderButton>
+          </Card>
+
+          <Card name="ExpandImageCards" description="Expand Image Cards — click a card to grow it, others narrow." className="md:col-span-3">
+            <ExpandImageCards items={expandCards} />
+          </Card>
+
+          <Card name="ReviewAccordion" description="Review Accordion — one-open-at-a-time testimonial disclosure." className="md:col-span-2">
+            <ReviewAccordion reviews={reviewList} className="w-full" />
+          </Card>
+
+          <Card name="ActivityBadge (pulse / shake / glow)" description="Activity Badge — status dot, three motion styles, all pure CSS.">
+            <div className="flex items-center gap-6">
+              <ActivityBadge status="good" motion="pulse" />
+              <ActivityBadge status="warning" motion="shake" />
+              <ActivityBadge status="critical" motion="glow" />
+            </div>
+          </Card>
+        </div>
       </div>
       </div>
     </ThemeProvider>

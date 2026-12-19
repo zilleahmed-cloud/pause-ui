@@ -33,6 +33,7 @@ const pageLinks: PageLink[] = [
   { label: "Library", to: "/library" },
   { label: "Colors", to: "/colors" },
   { label: "Typography", to: "/typography" },
+  { label: "History", to: "/history" },
 ];
 
 const linkClass =
