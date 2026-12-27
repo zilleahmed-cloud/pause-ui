@@ -12,7 +12,7 @@ import { FAQSection } from "../components/sections/FAQSection/FAQSection";
 import { FinalCTASection } from "../components/sections/FinalCTASection/FinalCTASection";
 import { CardStrip } from "../components/sections/CardStrip/CardStrip";
 import { Footer } from "../components/layout/Footer/Footer";
-import { BalanceCard, PensionDonutCard } from "../components/cards/dashboard";
+import { BarChart1C1, Donut1C2 } from "../components/cards/dashboard";
 import { DevLabelsProvider, SectionMarker } from "../components/dev/SectionMarker";
 import { ThemeProvider } from "../components/theme/ThemeProvider";
 
@@ -45,7 +45,7 @@ export function Home() {
                 description:
                   "Get a clear snapshot of how your transactions trend each week, helping you spot patterns, track growth, and make smarter financial decisions.",
                 media: <MediaPlaceholder tone="amber" />,
-                decoration: <BalanceCard amount={15437} />,
+                decoration: <BarChart1C1 amount={15437} />,
               },
               {
                 title: "Highlight The Key Elements",
@@ -57,7 +57,7 @@ export function Home() {
                 title: "Grow With Confidence",
                 description: "Track every account's growth in one place, from everyday spending to long-term savings.",
                 media: <MediaPlaceholder tone="violet" />,
-                decoration: <PensionDonutCard />,
+                decoration: <Donut1C2 />,
               },
             ]}
           />

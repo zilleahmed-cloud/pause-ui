@@ -1,4 +1,4 @@
-import { FAQAccordion, type FAQItem } from "../../primitives/FAQAccordion/FAQAccordion";
+import { Accordion1C1, type FAQItem } from "../../primitives/Accordion1C1/Accordion1C1";
 import { RevealOnScroll } from "../../primitives/RevealOnScroll/RevealOnScroll";
 
 const defaultFaqs: FAQItem[] = [
@@ -37,7 +37,7 @@ export function FAQSection({ faqs = defaultFaqs }: FAQSectionProps) {
 
       <div>
         <h2 className="text-left text-[length:var(--font-size-subheading)] font-extralight text-white light:text-[#15140f]">Frequently Asked Questions</h2>
-        <FAQAccordion items={faqs} className="mt-6" />
+        <Accordion1C1 items={faqs} className="mt-6" />
 
         <div className="mt-8 flex items-center gap-2 rounded-full border border-[var(--color-line)] bg-white/[0.04] p-2 pl-6 light:bg-black/[0.03]">
           <span className="flex-1 text-left text-sm text-white/50 light:text-black/50">

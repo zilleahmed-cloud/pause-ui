@@ -1,5 +1,5 @@
 import { SectionHeading } from "../SectionHeading/SectionHeading";
-import { TestimonialCarousel } from "../../primitives/TestimonialCarousel/TestimonialCarousel";
+import { Carousel1C1 } from "../../primitives/Carousel1C1/Carousel1C1";
 
 const testimonials = [
   {
@@ -26,7 +26,7 @@ export function TestimonialsSection() {
   return (
     <section className="mx-auto max-w-5xl px-4 py-24">
       <SectionHeading align="left" title="Hear It From Our Customers" className="mb-12" />
-      <TestimonialCarousel testimonials={testimonials} />
+      <Carousel1C1 testimonials={testimonials} />
     </section>
   );
 }

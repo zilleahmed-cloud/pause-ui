@@ -21,7 +21,7 @@ export interface MegaMenuNavProps {
  * from the original's mega menu + two smaller dropdowns, to one mega panel —
  * the extra dropdowns are the same disclosure mechanic repeated, not a new
  * one) plus a mobile drawer, reusing `AnimatePresence` height-collapse the
- * same way `FAQAccordion` does.
+ * same way `Accordion1C1` does.
  *
  * INPUT  — `columns: {heading, links:{label,href?}[]}[]`, one bundled set of
  *          link groups. OUTPUT — none; links are plain anchors.

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "../../../lib/cn";
 
 interface BaseButtonProps {
-  children: ReactNode;
+  children?: ReactNode;
   href?: string;
   className?: string;
 }

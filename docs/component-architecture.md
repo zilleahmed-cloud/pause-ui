@@ -713,3 +713,63 @@ the upcoming library audit, not decided in general here.
 **Next step:** audit everything currently in `src/components/cards/` and the primitives/sections
 built from the Framer/GitHub shortlists against this naming model and the corrected signal rule, and
 report what needs renaming or reclassifying before touching any files.
+
+## Naming pass applied — old name → new name (2026-12-19)
+
+The audit above has been applied across the whole library. Every file below was renamed (and its
+exported function/interface names updated to match) under the `<Function><Variant>C<Connectors>`
+model; nothing in its behavior changed except where a merge or split is called out. Anywhere earlier
+in this doc still says the old name (the "Built:" sections above, the Framer shortlist's "built, see
+below" markers) is left as-is — that's the true historical record of what was built and what it was
+called at the time — this table is the one place to look up what a given component is called now.
+
+**Straightforward renames:**
+
+| Old name | New name |
+|---|---|
+| `BalanceCard` | `BarChart1C1` |
+| `BarGraphCard` | `BarChart2C1` |
+| `PaymentCodeCard` | `Receipt1C1` |
+| `PensionDonutCard` | `Donut1C2` |
+| `GaugeStatCard` | `Gauge1C1` |
+| `HeatmapCard` | `Heatmap1C1` |
+| `StatusQueueCard` | `Queue1C1` |
+| `ProcessTimelineCard` | `Timeline1C1` |
+| `RankedBarListCard` | `RankedList1C1` |
+| `StatusGaugeCard` | `Gauge2C3` |
+| `NetworkPulseCard` | `NetworkGraph1C2` — **also a real count correction**, not just a rename: a node and an edge are different types, not the same type repeated, so this is 2 signals in, not the 1 originally recorded in the signal-count audit above. |
+| `ActivityBadge` | `Badge1C1` |
+| `CardFan` | `Deck1C1` |
+| `ContactButton` | `Contact1C1` |
+| `CycleDiagram` | `Cycle1C1` |
+| `ExpandImageCards` | `Tiles1C1` |
+| `FAQAccordion` | `Accordion1C1` |
+| `ReviewAccordion` | `Accordion2C1` |
+| `TestimonialCarousel` | `Carousel1C1` |
+| `LocationExplorerCard` | `Directory1C1` |
+
+**Merged (two cards turned out to be the same mechanic twice):**
+
+| Old names | New name | What happened |
+|---|---|---|
+| `StatSparkCard` + `InvestmentGrowthCard` | `Sparkline1C1` | Same connector shape, same plumbing, different content only — kept `StatSparkCard`'s implementation (it had the richer feature set: delta indicator, configurable tone/width). Pages that used `InvestmentGrowthCard`'s self-simulating fallback now generate their own series via `useLiveSeries` and pass it in explicitly, same as every other card on those pages. |
+| `TransactionListCard` + `LiveFeedCard` | `Feed1C1` | `TransactionListCard` was just `LiveFeedCard` with one fixed title/simulation preset. Kept `LiveFeedCard`'s implementation; the preset moved to where it's used (`src/lib/demoPresets.ts`) instead of staying a second named card. |
+
+**Split (one card was secretly three):**
+
+| Old name | New name(s) | What happened |
+|---|---|---|
+| `ChartVisualCard` | `BarChart3C1`, `LineChart1C1`, `Donut2C1` | Used to be one file switching between bar/line/donut renderers over the same dataset. Split into three separate cards per the one-name-per-thing rule — each still takes the same `points: {label,value,color?}[]` (1 connector; all three modes use the identical generic bundled-array shape, so none of them needed a different connector count). `Donut2C1` is a second donut design alongside `Donut1C2` (the former `PensionDonutCard`) — same underlying `LiveDonut` piece, different connector shape (1 bundled array vs. a slice array + a separate balance readout). |
+
+**Compliance fix (a subcomponent existing without its own card):** `AnimatedNumber`, `LiveBadge`,
+`LiveBars`, `LiveSparkline`, `LiveDonut`, `LiveGauge` are no longer individually exported from
+`src/components/cards/live/index.ts` — they were reachable on their own, which breaks the "a
+subcomponent never exists without its own card" rule from the section above. They still exist as
+files and are still used internally by the cards built on top of them; they're just not part of the
+library's public surface anymore.
+
+**Verification:** `npx tsc -b` passes clean. Checked both `/library` and `/` (Home) in the browser
+after the full pass — every renamed/merged/split card renders with live data flowing, no console
+errors, no broken imports. One unrelated pre-existing type bug was caught and fixed along the way
+(`HoverButtons`'s `BaseButtonProps.children` was required but `GlassBackButton` relies on a default
+value for it — made it optional).

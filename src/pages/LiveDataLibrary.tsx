@@ -1,43 +1,44 @@
 import { ThemeProvider } from "../components/theme/ThemeProvider";
 import { Navbar } from "../components/layout/Navbar/Navbar";
 import { useLiveSeries, useLiveValue } from "../lib/useLiveValue";
-import { StatSparkCard } from "../components/cards/live/StatSparkCard";
-import { GaugeStatCard } from "../components/cards/live/GaugeStatCard";
-import { LiveFeedCard, type FeedEntry } from "../components/cards/live/LiveFeedCard";
+import { Sparkline1C1 } from "../components/cards/live/Sparkline1C1";
+import { Gauge1C1 } from "../components/cards/live/Gauge1C1";
+import { Feed1C1, type FeedEntry } from "../components/cards/live/Feed1C1";
 import { LiveDonut } from "../components/cards/live/LiveDonut";
 import { LiveBadge } from "../components/cards/live/LiveBadge";
 import { AnimatedNumber } from "../components/cards/live/AnimatedNumber";
-import { RankedBarListCard } from "../components/cards/live/RankedBarListCard";
-import { HeatmapCard } from "../components/cards/live/HeatmapCard";
-import { StatusQueueCard } from "../components/cards/live/StatusQueueCard";
-import { NetworkPulseCard } from "../components/cards/live/NetworkPulseCard";
-import { ProcessTimelineCard } from "../components/cards/live/ProcessTimelineCard";
-import { StatusGaugeCard } from "../components/cards/live/StatusGaugeCard";
+import { RankedList1C1 } from "../components/cards/live/RankedList1C1";
+import { Heatmap1C1 } from "../components/cards/live/Heatmap1C1";
+import { Queue1C1 } from "../components/cards/live/Queue1C1";
+import { NetworkGraph1C2 } from "../components/cards/live/NetworkGraph1C2";
+import { Timeline1C1 } from "../components/cards/live/Timeline1C1";
+import { Gauge2C3 } from "../components/cards/live/Gauge2C3";
 import { GlassCard } from "../components/cards/GlassCard/GlassCard";
 import { ScrollOrbitGallery } from "../components/sections/ScrollOrbitGallery/ScrollOrbitGallery";
 import { StickyCardStack } from "../components/sections/StickyCardStack/StickyCardStack";
-import { LocationExplorerCard } from "../components/cards/LocationExplorerCard/LocationExplorerCard";
-import { CardFan } from "../components/primitives/CardFan/CardFan";
-import { CycleDiagram } from "../components/primitives/CycleDiagram/CycleDiagram";
+import { Directory1C1 } from "../components/cards/Directory1C1/Directory1C1";
+import { Deck1C1 } from "../components/primitives/Deck1C1/Deck1C1";
+import { Cycle1C1 } from "../components/primitives/Cycle1C1/Cycle1C1";
 import { MegaMenuNav } from "../components/primitives/MegaMenuNav/MegaMenuNav";
 import { PillNav } from "../components/primitives/PillNav/PillNav";
 import { LiquidGlassMenu } from "../components/primitives/LiquidGlassMenu/LiquidGlassMenu";
 import { ThemeSwitcher } from "../components/primitives/ThemeSwitcher/ThemeSwitcher";
 import { ArrowFillButton, DotButton, UnderlineButton, GlassBackButton } from "../components/primitives/HoverButtons/HoverButtons";
-import { ContactButton } from "../components/primitives/ContactButton/ContactButton";
+import { Contact1C1 } from "../components/primitives/Contact1C1/Contact1C1";
 import { ShaderButton } from "../components/primitives/ShaderButton/ShaderButton";
-import { ExpandImageCards } from "../components/primitives/ExpandImageCards/ExpandImageCards";
-import { ReviewAccordion } from "../components/primitives/ReviewAccordion/ReviewAccordion";
-import { ActivityBadge } from "../components/primitives/ActivityBadge/ActivityBadge";
-import { BarGraphCard } from "../components/cards/dashboard/BarGraphCard";
-import { ChartVisualCard } from "../components/cards/dashboard/ChartVisualCard";
+import { Tiles1C1 } from "../components/primitives/Tiles1C1/Tiles1C1";
+import { Accordion2C1 } from "../components/primitives/Accordion2C1/Accordion2C1";
+import { Badge1C1 } from "../components/primitives/Badge1C1/Badge1C1";
+import { BarChart2C1 } from "../components/cards/dashboard/BarChart2C1";
+import { BarChart3C1 } from "../components/cards/dashboard/BarChart3C1";
+import { LineChart1C1 } from "../components/cards/dashboard/LineChart1C1";
+import { Donut2C1 } from "../components/cards/dashboard/Donut2C1";
 import {
-  BalanceCard,
-  PaymentCodeCard,
-  InvestmentGrowthCard,
-  TransactionListCard,
-  PensionDonutCard,
+  BarChart1C1,
+  Receipt1C1,
+  Donut1C2,
 } from "../components/cards/dashboard";
+import { generateTransactionEntry, seedTransactions, investmentSeedAmount, investmentSeriesOptions } from "../lib/demoPresets";
 
 const officeLocations = [
   { id: "ny", name: "New York", country: "USA", address: "88 Spring Street, New York", phone: "+1 212 555 0148", email: "ny@brandmark.co", hours: "Mon–Fri, 9–6", tone: "amber" as const },
@@ -172,11 +173,13 @@ function generateAlert(): FeedEntry {
   };
 }
 
+
 export function LiveDataLibrary() {
   const revenue = useLiveSeries(42_000, { length: 14, min: 30_000, max: 55_000, volatility: 1500 });
   const activeUsers = useLiveSeries(8_400, { length: 14, min: 6_000, max: 11_000, volatility: 400, intervalMs: 1800 });
   const utilization = useLiveValue(0.62, { min: 0.1, max: 0.95, volatility: 0.03 });
   const savingsGoal = useLiveValue(0.41, { min: 0.1, max: 0.98, volatility: 0.015, intervalMs: 2600 });
+  const investment = useLiveSeries(investmentSeedAmount, investmentSeriesOptions);
 
   return (
     <ThemeProvider>
@@ -195,20 +198,20 @@ export function LiveDataLibrary() {
 
       <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Primitives</h2>
       <div className="mt-6 grid gap-6 md:grid-cols-3">
-        <Card name="StatSparkCard" description="Label + live number + delta + sparkline. The most common fintech stat pattern.">
-          <StatSparkCard label="Monthly Revenue" series={revenue} width={240} delay={0} />
+        <Card name="Sparkline1C1" description="Label + live number + delta + sparkline. The most common fintech stat pattern.">
+          <Sparkline1C1 label="Monthly Revenue" series={revenue} width={240} delay={0} />
         </Card>
 
-        <Card name="StatSparkCard" description="Same primitive, different tone and series — pure configuration, not a new component.">
-          <StatSparkCard label="Active Users" series={activeUsers} tone="coral" width={240} delay={0.08} format={(n) => n.toLocaleString(undefined, { maximumFractionDigits: 0 })} />
+        <Card name="Sparkline1C1" description="Same card, different tone and series — pure configuration, not a new component.">
+          <Sparkline1C1 label="Active Users" series={activeUsers} tone="coral" width={240} delay={0.08} format={(n) => n.toLocaleString(undefined, { maximumFractionDigits: 0 })} />
         </Card>
 
-        <Card name="GaugeStatCard" description="Semi-circle arc gauge for a bounded 0–1 metric, e.g. utilization or budget used.">
-          <GaugeStatCard label="Credit Utilization" value={utilization.value} valueLabel="of limit" delay={0.16} />
+        <Card name="Gauge1C1" description="Semi-circle arc gauge for a bounded 0–1 metric, e.g. utilization or budget used.">
+          <Gauge1C1 label="Credit Utilization" value={utilization.value} valueLabel="of limit" delay={0.16} />
         </Card>
 
-        <Card name="GaugeStatCard" description="Same gauge, different color token and value — a savings-goal reading.">
-          <GaugeStatCard label="Savings Goal" value={savingsGoal.value} valueLabel="reached" color="var(--color-coral)" delay={0.24} />
+        <Card name="Gauge1C1" description="Same gauge, different color token and value — a savings-goal reading.">
+          <Gauge1C1 label="Savings Goal" value={savingsGoal.value} valueLabel="reached" color="var(--color-coral)" delay={0.24} />
         </Card>
 
         <Card name="LiveDonut" description="Stacked-circle donut; segments animate via stroke-dash, not a conic-gradient.">
@@ -239,28 +242,28 @@ export function LiveDataLibrary() {
           </GlassCard>
         </Card>
 
-        <Card name="RankedBarListCard" description="Ranked horizontal bars — biggest contributors at a glance (top spending categories, top merchants).">
-          <RankedBarListCard label="Top Spending Categories" items={spendCategories} delay={0.3} />
+        <Card name="RankedList1C1" description="Ranked horizontal bars — biggest contributors at a glance (top spending categories, top merchants).">
+          <RankedList1C1 label="Top Spending Categories" items={spendCategories} delay={0.3} />
         </Card>
 
-        <Card name="HeatmapCard" description="Intensity grid over time — spend density, login frequency, usage patterns.">
-          <HeatmapCard label="Spending Intensity" caption="Last 4 weeks" values={spendHeatmap} rowLabels={["W1", "W2", "W3", "W4"]} delay={0.36} />
+        <Card name="Heatmap1C1" description="Intensity grid over time — spend density, login frequency, usage patterns.">
+          <Heatmap1C1 label="Spending Intensity" caption="Last 4 weeks" values={spendHeatmap} rowLabels={["W1", "W2", "W3", "W4"]} delay={0.36} />
         </Card>
 
-        <Card name="StatusQueueCard" description="Ranked items that need a decision, each tagged with a status chip.">
-          <StatusQueueCard label="Approval Queue" items={approvalQueue} delay={0.42} />
+        <Card name="Queue1C1" description="Ranked items that need a decision, each tagged with a status chip.">
+          <Queue1C1 label="Approval Queue" items={approvalQueue} delay={0.42} />
         </Card>
 
-        <Card name="NetworkPulseCard" description="Connected nodes with activity traveling the edges — linked accounts, active integrations, a service map.">
-          <NetworkPulseCard label="Connected Services" nodes={networkNodes} edges={networkEdges} delay={0.48} />
+        <Card name="NetworkGraph1C2" description="Connected nodes with activity traveling the edges — linked accounts, active integrations, a service map.">
+          <NetworkGraph1C2 label="Connected Services" nodes={networkNodes} edges={networkEdges} delay={0.48} />
         </Card>
 
         <Card
-          name="StatusGaugeCard"
+          name="Gauge2C3"
           description="Speedometer dial + verdict + ranked driver bars — one dial, one headline, what's pushing it."
           className="md:col-span-2"
         >
-          <StatusGaugeCard
+          <Gauge2C3
             eyebrow="Risk Level"
             label="Composite Risk, Now"
             seed={0.7}
@@ -272,11 +275,11 @@ export function LiveDataLibrary() {
         </Card>
 
         <Card
-          name="ProcessTimelineCard"
+          name="Timeline1C1"
           description="Wide, single-row milestone track — stage to stage (report to resolution, order to delivery)."
           className="md:col-span-3"
         >
-          <ProcessTimelineCard label="Dispute Resolution Timeline" milestones={disputeTimeline} delay={0.6} />
+          <Timeline1C1 label="Dispute Resolution Timeline" milestones={disputeTimeline} delay={0.6} />
         </Card>
       </div>
 
@@ -285,27 +288,27 @@ export function LiveDataLibrary() {
         The five cards used across the hero and CTA sections — each is one of the primitives above, skinned.
       </p>
       <div className="relative mt-6 flex flex-wrap items-start gap-8 py-6">
-        <Card name="BalanceCard" description="LiveBars + AnimatedNumber.">
-          <BalanceCard delay={0} />
+        <Card name="BarChart1C1" description="LiveBars + AnimatedNumber.">
+          <BarChart1C1 delay={0} />
         </Card>
-        <Card name="InvestmentGrowthCard" description="LiveSparkline + AnimatedNumber.">
-          <InvestmentGrowthCard delay={0.08} />
+        <Card name="Sparkline1C1" description="Same card as the Primitives section above, configured as a growth readout.">
+          <Sparkline1C1 label="Investment Growth" series={investment} format={(n) => `$${(n / 1000).toFixed(0)}K`} width={280} delay={0.08} />
         </Card>
-        <Card name="PensionDonutCard" description="LiveDonut + AnimatedNumber, three independently live segments.">
-          <PensionDonutCard delay={0.16} />
+        <Card name="Donut1C2" description="LiveDonut + AnimatedNumber, three independently live segments.">
+          <Donut1C2 delay={0.16} />
         </Card>
-        <Card name="PaymentCodeCard" description="A single settled payment — static by design, with an entrance pulse.">
-          <PaymentCodeCard delay={0.24} />
+        <Card name="Receipt1C1" description="A single settled payment — static by design, with an entrance pulse.">
+          <Receipt1C1 delay={0.24} />
         </Card>
-        <Card name="TransactionListCard" description="LiveFeedCard preset: a new transaction streams in every ~3.4s.">
-          <TransactionListCard delay={0.32} />
+        <Card name="Feed1C1" description="Same card as the generic feed below, configured with a transaction preset: a new row streams in every ~3.4s.">
+          <Feed1C1 title="Recent Transactions" initialEntries={seedTransactions} generateEntry={generateTransactionEntry} intervalMs={3400} maxItems={2} delay={0.32} />
         </Card>
       </div>
 
       <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Generic live feed</h2>
       <div className="mt-6">
-        <Card name="LiveFeedCard" description="Fully generic — pass any entry generator. This one streams fraud/payment alerts.">
-          <LiveFeedCard title="Account Alerts" initialEntries={[generateAlert(), generateAlert()]} generateEntry={generateAlert} intervalMs={2600} maxItems={4} />
+        <Card name="Feed1C1" description="Fully generic — pass any entry generator. This one streams fraud/payment alerts.">
+          <Feed1C1 title="Account Alerts" initialEntries={[generateAlert(), generateAlert()]} generateEntry={generateAlert} intervalMs={2600} maxItems={4} />
         </Card>
       </div>
       </div>
@@ -329,38 +332,36 @@ export function LiveDataLibrary() {
           rule — see <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">docs/component-architecture.md</code> for what each one was built from and any scope calls made along the way.
         </p>
         <div className="mt-6 grid gap-6 md:grid-cols-3">
-          <Card name="LocationExplorerCard" description="Office Location Card — tabbed location switcher with cross-fading detail panel.">
-            <LocationExplorerCard locations={officeLocations} />
+          <Card name="Directory1C1" description="Office Location Card — tabbed location switcher with cross-fading detail panel.">
+            <Directory1C1 locations={officeLocations} />
           </Card>
 
-          <Card name="CardFan (cover)" description="Milk Glass Folder — frosted front; click to fan the deck open.">
-            <CardFan items={fanItems} variant="cover" coverLabel="Interiors" />
+          <Card name="Deck1C1 (cover)" description="Milk Glass Folder — frosted front; click to fan the deck open.">
+            <Deck1C1 items={fanItems} variant="cover" coverLabel="Interiors" />
           </Card>
 
-          <Card name="CardFan (deck)" description="Card Stacker — hover to fan the deck directly.">
-            <CardFan items={fanItems} variant="deck" />
+          <Card name="Deck1C1 (deck)" description="Card Stacker — hover to fan the deck directly.">
+            <Deck1C1 items={fanItems} variant="deck" />
           </Card>
 
-          <Card name="BarGraphCard" description="Bar Graph — bars rise into place on scroll-into-view.">
-            <BarGraphCard />
+          <Card name="BarChart2C1" description="Bar Graph — bars rise into place on scroll-into-view.">
+            <BarChart2C1 />
           </Card>
 
-          <Card name="ChartVisualCard (bar/line/donut)" description="Chart Visual — one dataset, three switchable renderers (scoped from six).">
-            <div className="flex flex-col gap-4">
-              <ChartVisualCard type="bar" points={chartPoints} label="Bar" />
-            </div>
+          <Card name="BarChart3C1" description="Chart Visual, bar mode — split 2026-12-19 from the old three-way switchable card into its own named card (one dataset, three sibling cards).">
+            <BarChart3C1 points={chartPoints} label="Bar" />
           </Card>
 
-          <Card name="ChartVisualCard (line)" description="Same dataset, line renderer.">
-            <ChartVisualCard type="line" points={chartPoints} label="Line" />
+          <Card name="LineChart1C1" description="Chart Visual, line mode — same dataset, its own card now.">
+            <LineChart1C1 points={chartPoints} label="Line" />
           </Card>
 
-          <Card name="ChartVisualCard (donut)" description="Same dataset, donut renderer (reuses LiveDonut).">
-            <ChartVisualCard type="donut" points={chartPoints} label="Donut" />
+          <Card name="Donut2C1" description="Chart Visual, donut mode — same dataset, its own card now (reuses LiveDonut, same as Donut1C2 above but a different connector shape).">
+            <Donut2C1 points={chartPoints} label="Donut" />
           </Card>
 
-          <Card name="CycleDiagram" description="12 Cycle Diagram — steps placed evenly around a circle; hover to open a step." className="md:col-span-2">
-            <CycleDiagram steps={cycleSteps} size={280} />
+          <Card name="Cycle1C1" description="12 Cycle Diagram — steps placed evenly around a circle; hover to open a step." className="md:col-span-2">
+            <Cycle1C1 steps={cycleSteps} size={280} />
           </Card>
 
           <Card name="ThemeSwitcher (segmented / switch / button)" description="Dark Mode Toggle — behavior-only rebuild (source was locked); sits on the kit's existing theme context.">
@@ -398,27 +399,27 @@ export function LiveDataLibrary() {
             </div>
           </Card>
 
-          <Card name="ContactButton" description="Contact Button — morphs into a contact card on click.">
-            <ContactButton name="Priya Shah" role="Studio Lead" email="priya@brandmark.co" ctaLabel="Hire me" />
+          <Card name="Contact1C1" description="Contact Button — morphs into a contact card on click.">
+            <Contact1C1 name="Priya Shah" role="Studio Lead" email="priya@brandmark.co" ctaLabel="Hire me" />
           </Card>
 
           <Card name="ShaderButton" description="Shader Button — CSS gradient-band approximation of the original's live GPU shader.">
             <ShaderButton>Launch</ShaderButton>
           </Card>
 
-          <Card name="ExpandImageCards" description="Expand Image Cards — click a card to grow it, others narrow." className="md:col-span-3">
-            <ExpandImageCards items={expandCards} />
+          <Card name="Tiles1C1" description="Expand Image Cards — click a card to grow it, others narrow." className="md:col-span-3">
+            <Tiles1C1 items={expandCards} />
           </Card>
 
-          <Card name="ReviewAccordion" description="Review Accordion — one-open-at-a-time testimonial disclosure." className="md:col-span-2">
-            <ReviewAccordion reviews={reviewList} className="w-full" />
+          <Card name="Accordion2C1" description="Review Accordion — one-open-at-a-time testimonial disclosure." className="md:col-span-2">
+            <Accordion2C1 reviews={reviewList} className="w-full" />
           </Card>
 
-          <Card name="ActivityBadge (pulse / shake / glow)" description="Activity Badge — status dot, three motion styles, all pure CSS.">
+          <Card name="Badge1C1 (pulse / shake / glow)" description="Activity Badge — status dot, three motion styles, all pure CSS.">
             <div className="flex items-center gap-6">
-              <ActivityBadge status="good" motion="pulse" />
-              <ActivityBadge status="warning" motion="shake" />
-              <ActivityBadge status="critical" motion="glow" />
+              <Badge1C1 status="good" motion="pulse" />
+              <Badge1C1 status="warning" motion="shake" />
+              <Badge1C1 status="critical" motion="glow" />
             </div>
           </Card>
         </div>

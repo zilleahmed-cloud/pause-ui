@@ -3,7 +3,10 @@ import { CircuitLines } from "../../primitives/CircuitLines/CircuitLines";
 import { EmailCaptureForm } from "../../primitives/EmailCaptureForm/EmailCaptureForm";
 import { RevealOnScroll } from "../../primitives/RevealOnScroll/RevealOnScroll";
 import { FloatCard } from "../../cards/FloatCard/FloatCard";
-import { TransactionListCard, InvestmentGrowthCard } from "../../cards/dashboard";
+import { Feed1C1 } from "../../cards/live/Feed1C1";
+import { Sparkline1C1 } from "../../cards/live/Sparkline1C1";
+import { useLiveSeries } from "../../../lib/useLiveValue";
+import { generateTransactionEntry, seedTransactions, investmentSeedAmount, investmentSeriesOptions } from "../../../lib/demoPresets";
 import { cn } from "../../../lib/cn";
 
 export interface CTABannerProps {
@@ -20,6 +23,8 @@ export function CTABanner({
   buttonLabel = "Send Code",
   className,
 }: CTABannerProps) {
+  const investment = useLiveSeries(investmentSeedAmount, investmentSeriesOptions);
+
   return (
     <section className={cn("relative isolate overflow-hidden rounded-[40px] py-28 text-center", className)}>
       <div className="absolute inset-0 bg-[var(--color-surface)]" />
@@ -36,10 +41,10 @@ export function CTABanner({
 
       <div className="pointer-events-none absolute inset-0 hidden lg:block">
         <FloatCard delay={0.1} className="absolute bottom-[8%] left-[4%] -rotate-3">
-          <TransactionListCard delay={0} />
+          <Feed1C1 title="Recent Transactions" initialEntries={seedTransactions} generateEntry={generateTransactionEntry} intervalMs={3400} maxItems={2} delay={0} />
         </FloatCard>
         <FloatCard delay={0.3} amplitude={8} className="absolute bottom-[-6%] right-[4%] rotate-2">
-          <InvestmentGrowthCard delay={0.15} />
+          <Sparkline1C1 label="Investment Growth" series={investment} format={(n) => `$${(n / 1000).toFixed(0)}K`} width={280} delay={0.15} />
         </FloatCard>
       </div>
     </section>
