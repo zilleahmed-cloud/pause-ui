@@ -54,7 +54,7 @@ export function deriveSizes({ headingPx, ratio }: TypographySettings): DerivedSi
   return { headingPx, subheadingPx, bodyPx };
 }
 
-const STORAGE_KEY = "fintech-ui-kit-typography";
+const STORAGE_KEY = "pause-ui-typography";
 
 export function loadTypography(): TypographySettings {
   if (typeof window === "undefined") return DEFAULT_TYPOGRAPHY;

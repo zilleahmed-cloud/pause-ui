@@ -76,7 +76,7 @@ export interface ColorOverrides {
 }
 
 const EMPTY_OVERRIDES: ColorOverrides = { dark: {}, light: {}, accent: {} };
-const STORAGE_KEY = "fintech-ui-kit-color-overrides";
+const STORAGE_KEY = "pause-ui-color-overrides";
 
 export function loadOverrides(): ColorOverrides {
   if (typeof localStorage === "undefined") return EMPTY_OVERRIDES;

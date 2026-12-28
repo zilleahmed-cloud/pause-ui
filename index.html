@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>fintech-ui-kit</title>
+    <title>Pause UI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -13,12 +13,12 @@
     />
     <script>
       (function () {
-        var stored = localStorage.getItem("fintech-ui-kit-theme");
+        var stored = localStorage.getItem("pause-ui-theme");
         var theme = stored === "light" || stored === "dark" ? stored : "dark";
         if (theme === "light") document.documentElement.classList.add("light");
 
         try {
-          var overrides = JSON.parse(localStorage.getItem("fintech-ui-kit-color-overrides") || "null");
+          var overrides = JSON.parse(localStorage.getItem("pause-ui-color-overrides") || "null");
           if (overrides) {
             var roleVars = {
               ink: "--color-ink", surface: "--color-surface", surface2: "--color-surface-2",
@@ -38,7 +38,7 @@
         } catch (e) {}
 
         try {
-          var type = JSON.parse(localStorage.getItem("fintech-ui-kit-typography") || "null");
+          var type = JSON.parse(localStorage.getItem("pause-ui-typography") || "null");
           if (type && typeof type.headingPx === "number" && typeof type.ratio === "number") {
             var subheadingPx = type.headingPx / type.ratio;
             var bodyPx = subheadingPx / type.ratio;

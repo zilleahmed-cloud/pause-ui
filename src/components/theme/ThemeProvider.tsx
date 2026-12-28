@@ -3,7 +3,7 @@ import { applyOverrides, loadOverrides } from "../../lib/palette";
 
 type Theme = "dark" | "light";
 
-const STORAGE_KEY = "fintech-ui-kit-theme";
+const STORAGE_KEY = "pause-ui-theme";
 
 const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({
   theme: "dark",

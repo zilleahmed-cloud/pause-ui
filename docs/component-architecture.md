@@ -6,8 +6,8 @@ history, and flag anything that's still undecided as **Open**.
 
 ## What this project actually is
 
-This project (currently named `fintech-ui-kit`, to become `pause-ui`) is **not a self-running
-product**. It has no utility on its own — its entire purpose is to be infrastructure that other,
+This project (renamed from `fintech-ui-kit` to `pause-ui` on 2026-12-28 — see the dated note at the
+end of this doc) is **not a self-running product**. It has no utility on its own — its entire purpose is to be infrastructure that other,
 future projects pull from. The fintech/financial-dashboard dressing on everything today is
 placeholder demo content, not the point of the kit.
 
@@ -34,7 +34,7 @@ on its role/nesting in a given composition. Example given: a carousel that is th
 section is a page component; if a section instead contains *two* carousels side by side, each one
 becomes a card component within that page component (e.g. "carousel card").
 
-**Mapping onto the current folder structure** (`src/components/` in the fintech-ui-kit repo):
+**Mapping onto the current folder structure** (`src/components/` in the pause-ui repo):
 - `sections/` ≈ page components
 - `cards/` (including the actual card-shaped files inside `cards/live/`, e.g. StatSparkCard,
   GaugeStatCard, HeatmapCard) ≈ card components
@@ -773,3 +773,21 @@ after the full pass — every renamed/merged/split card renders with live data f
 errors, no broken imports. One unrelated pre-existing type bug was caught and fixed along the way
 (`HoverButtons`'s `BaseButtonProps.children` was required but `GlassBackButton` relies on a default
 value for it — made it optional).
+
+## Project renamed: fintech-ui-kit → Pause UI (2026-12-28)
+
+The "to become `pause-ui`" plan mentioned at the top of this doc is now done, not just planned:
+
+- `package.json` / `package-lock.json` `name` field: `fintech-ui-kit` → `pause-ui`.
+- Page `<title>`: `fintech-ui-kit` → `Pause UI`.
+- `localStorage` keys (theme, color overrides, typography) renamed to the `pause-ui-*` prefix in
+  both `index.html`'s inline pre-paint script and the matching `STORAGE_KEY` constants in
+  `ThemeProvider.tsx`, `palette.ts`, `typography.ts` — kept in sync across all four so saved
+  preferences still round-trip correctly. Side effect: anyone with settings saved under the old
+  `fintech-ui-kit-*` keys will see them reset to defaults once, since the new keys start empty.
+- The GitHub repo (private, created a day earlier this same week at
+  `github.com/zilleahmed-cloud/fintech-ui-kit`) was renamed to `pause-ui`; the local git remote URL
+  was updated to match.
+- The local folder on this machine was renamed from `fintech-ui-kit` to `pause-ui` to match. Only
+  this existing checkout needed a manual rename — any future `git clone` of the renamed repo gets a
+  `pause-ui` folder automatically, so the two-laptop setup stays consistent without extra steps.
