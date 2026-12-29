@@ -22,7 +22,7 @@ export function Home() {
       <DevLabelsProvider>
         <div className="w-full">
         <SectionMarker name="Navbar">
-          <Navbar brand="Brandmark" />
+          <Navbar />
         </SectionMarker>
         <SectionMarker name="Hero">
           <Hero />

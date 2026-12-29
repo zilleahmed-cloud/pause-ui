@@ -88,7 +88,7 @@ function ProjectHistoryContent() {
 export function ProjectHistory() {
   return (
     <ThemeProvider>
-      <Navbar brand="Brandmark" />
+      <Navbar />
       <ProjectHistoryContent />
     </ThemeProvider>
   );

@@ -145,7 +145,7 @@ function TypographyManagementContent() {
 export function TypographyManagement() {
   return (
     <ThemeProvider>
-      <Navbar brand="Brandmark" />
+      <Navbar />
       <TypographyManagementContent />
     </ThemeProvider>
   );

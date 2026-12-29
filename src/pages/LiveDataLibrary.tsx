@@ -1,19 +1,14 @@
 import { ThemeProvider } from "../components/theme/ThemeProvider";
 import { Navbar } from "../components/layout/Navbar/Navbar";
-import { useLiveSeries, useLiveValue } from "../lib/useLiveValue";
 import { Sparkline1C1 } from "../components/cards/live/Sparkline1C1";
 import { Gauge1C1 } from "../components/cards/live/Gauge1C1";
-import { Feed1C1, type FeedEntry } from "../components/cards/live/Feed1C1";
-import { LiveDonut } from "../components/cards/live/LiveDonut";
-import { LiveBadge } from "../components/cards/live/LiveBadge";
-import { AnimatedNumber } from "../components/cards/live/AnimatedNumber";
+import { Feed1C1 } from "../components/cards/live/Feed1C1";
 import { RankedList1C1 } from "../components/cards/live/RankedList1C1";
 import { Heatmap1C1 } from "../components/cards/live/Heatmap1C1";
 import { Queue1C1 } from "../components/cards/live/Queue1C1";
 import { NetworkGraph1C2 } from "../components/cards/live/NetworkGraph1C2";
 import { Timeline1C1 } from "../components/cards/live/Timeline1C1";
 import { Gauge2C3 } from "../components/cards/live/Gauge2C3";
-import { GlassCard } from "../components/cards/GlassCard/GlassCard";
 import { ScrollOrbitGallery } from "../components/sections/ScrollOrbitGallery/ScrollOrbitGallery";
 import { StickyCardStack } from "../components/sections/StickyCardStack/StickyCardStack";
 import { Directory1C1 } from "../components/cards/Directory1C1/Directory1C1";
@@ -38,7 +33,7 @@ import {
   Receipt1C1,
   Donut1C2,
 } from "../components/cards/dashboard";
-import { generateTransactionEntry, seedTransactions, investmentSeedAmount, investmentSeriesOptions } from "../lib/demoPresets";
+import type { FeedEntry } from "../components/cards/live/Feed1C1";
 
 const officeLocations = [
   { id: "ny", name: "New York", country: "USA", address: "88 Spring Street, New York", phone: "+1 212 555 0148", email: "ny@brandmark.co", hours: "Mon–Fri, 9–6", tone: "amber" as const },
@@ -46,11 +41,11 @@ const officeLocations = [
   { id: "tok", name: "Tokyo", country: "Japan", address: "3-1 Marunouchi, Chiyoda", email: "tok@brandmark.co", hours: "Mon–Fri, 9–6", tone: "violet" as const },
 ];
 
-const fanItems = [
-  { id: "1", label: "Interior 01", tone: "amber" as const },
-  { id: "2", label: "Interior 02", tone: "coral" as const },
-  { id: "3", label: "Interior 03", tone: "violet" as const },
-  { id: "4", label: "Interior 04", tone: "neutral" as const },
+const deckItems = [
+  { id: "1", label: "Panel 01", tone: "amber" as const },
+  { id: "2", label: "Panel 02", tone: "coral" as const },
+  { id: "3", label: "Panel 03", tone: "violet" as const },
+  { id: "4", label: "Panel 04", tone: "neutral" as const },
 ];
 
 const cycleSteps = Array.from({ length: 8 }, (_, i) => ({
@@ -111,6 +106,31 @@ function Card({ name, description, children, className }: { name: string; descri
   );
 }
 
+function NavSample({ name, description, children }: { name: string; description: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 text-left">
+      <div>
+        <p className="font-mono text-xs text-[var(--color-amber)]">{`<${name} />`}</p>
+        <p className="mt-1 text-sm text-white/50 light:text-black/50">{description}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function SectionHeading({ title, description }: { title: string; description?: string }) {
+  return (
+    <div className="mt-28 border-t border-[var(--color-line)] pt-10 text-left first:mt-0 first:border-t-0 first:pt-0">
+      <h2 className="text-xl font-light text-white light:text-black">{title}</h2>
+      {description && <p className="mt-2 max-w-2xl text-sm text-white/50 light:text-black/50">{description}</p>}
+    </div>
+  );
+}
+
+const revenueSeries = [38500, 39200, 37800, 40100, 41500, 40800, 42300, 43100, 41900, 44200, 45000, 43800, 44600, 46200];
+const activeUsersSeries = [7800, 7950, 8100, 7900, 8300, 8450, 8200, 8600, 8750, 8500, 8900, 9100, 8950, 9200];
+const investmentSeries = [12000, 12400, 12100, 12800, 13200, 13500, 13100, 13800, 14200, 14000, 14600, 15000];
+
 const spendCategories = [
   { label: "Housing", value: 1, amount: "$1,840" },
   { label: "Food & Dining", value: 0.68, amount: "$1,260" },
@@ -159,110 +179,61 @@ const riskDrivers = [
   { label: "VPN password spraying", delta: "+3", value: 0.35 },
 ];
 
-const alertNames = ["Priya Shah", "Sam Okafor", "Jordan Lee", "Mia Chen"];
+const balanceSeries = [620, 740, 690, 810, 770, 850];
 
-function generateAlert(): FeedEntry {
-  const name = alertNames[Math.floor(Math.random() * alertNames.length)];
-  const positive = Math.random() > 0.4;
-  return {
-    id: `alert-${Date.now()}-${Math.random()}`,
-    primary: positive ? "Payment received" : "Card charge flagged",
-    secondary: name,
-    amount: `${positive ? "+" : "-"}$${Math.round(10 + Math.random() * 300)}`,
-    positive,
-  };
-}
+const donutSegments = [
+  { label: "47%", value: 47, color: "#e76624" },
+  { label: "13%", value: 13, color: "#9887ef" },
+  { label: "40%", value: 40, color: "rgba(255,255,255,0.15)" },
+];
 
+const feedEntries: FeedEntry[] = [
+  { id: "seed-alex", primary: "From Alex Manda", secondary: "Today, 10:36", amount: "-$50", positive: false },
+  { id: "seed-laura", primary: "To Laura Santos", secondary: "Today, 09:12", amount: "+$120", positive: true },
+  { id: "seed-sam", primary: "From Sam Okafor", secondary: "Yesterday, 17:48", amount: "+$275", positive: true },
+];
 
 export function LiveDataLibrary() {
-  const revenue = useLiveSeries(42_000, { length: 14, min: 30_000, max: 55_000, volatility: 1500 });
-  const activeUsers = useLiveSeries(8_400, { length: 14, min: 6_000, max: 11_000, volatility: 400, intervalMs: 1800 });
-  const utilization = useLiveValue(0.62, { min: 0.1, max: 0.95, volatility: 0.03 });
-  const savingsGoal = useLiveValue(0.41, { min: 0.1, max: 0.98, volatility: 0.015, intervalMs: 2600 });
-  const investment = useLiveSeries(investmentSeedAmount, investmentSeriesOptions);
-
   return (
     <ThemeProvider>
-      <Navbar brand="Brandmark" />
+      <Navbar />
       <div className="w-full py-16">
       <div className="mx-auto max-w-[1280px] px-6">
       <div className="text-left">
-        <h1 className="text-[length:var(--font-size-subheading)] font-extralight text-white light:text-black">Live Data Card Library</h1>
-        <p className="mt-2 max-w-xl text-[length:var(--font-size-body)] text-white/55 light:text-black/55">
-          Every animated "data representation" from the fintech component kit, in one place — each
-          one wired to simulated live data via <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">useLiveValue</code> /{" "}
-          <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">useLiveSeries</code>. Swap the hook for a real
-          subscription and the visuals keep working unchanged.
+        <h1 className="text-[length:var(--font-size-subheading)] font-extralight text-white light:text-black">Component Library</h1>
+        <p className="mt-2 max-w-2xl text-[length:var(--font-size-body)] text-white/55 light:text-black/55">
+          Every card, navigation pattern, button and primitive in the kit, shown with placeholder data.
+          Cards are static previews here — wiring one to a live source is a one-line change inside the
+          card itself.
         </p>
       </div>
 
-      <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Primitives</h2>
+      <SectionHeading
+        title="Cards"
+        description="Every data-bound card in the kit, named Function + Variant + Connector count. All shown static."
+      />
       <div className="mt-6 grid gap-6 md:grid-cols-3">
-        <Card name="Sparkline1C1" description="Label + live number + delta + sparkline. The most common fintech stat pattern.">
-          <Sparkline1C1 label="Monthly Revenue" series={revenue} width={240} delay={0} />
+        <Card name="Sparkline1C1" description="Label + number + delta + sparkline. The most common stat pattern.">
+          <Sparkline1C1 label="Monthly Revenue" series={revenueSeries} width={240} delay={0} live={false} />
         </Card>
 
         <Card name="Sparkline1C1" description="Same card, different tone and series — pure configuration, not a new component.">
-          <Sparkline1C1 label="Active Users" series={activeUsers} tone="coral" width={240} delay={0.08} format={(n) => n.toLocaleString(undefined, { maximumFractionDigits: 0 })} />
+          <Sparkline1C1 label="Active Users" series={activeUsersSeries} tone="coral" width={240} delay={0.08} format={(n) => n.toLocaleString(undefined, { maximumFractionDigits: 0 })} live={false} />
+        </Card>
+
+        <Card name="Sparkline1C1" description="Same card again, configured as a growth readout.">
+          <Sparkline1C1 label="Investment Growth" series={investmentSeries} format={(n) => `$${(n / 1000).toFixed(0)}K`} width={240} delay={0.16} live={false} />
         </Card>
 
         <Card name="Gauge1C1" description="Semi-circle arc gauge for a bounded 0–1 metric, e.g. utilization or budget used.">
-          <Gauge1C1 label="Credit Utilization" value={utilization.value} valueLabel="of limit" delay={0.16} />
+          <Gauge1C1 label="Credit Utilization" value={0.65} valueLabel="of limit" delay={0.24} />
         </Card>
 
         <Card name="Gauge1C1" description="Same gauge, different color token and value — a savings-goal reading.">
-          <Gauge1C1 label="Savings Goal" value={savingsGoal.value} valueLabel="reached" color="var(--color-coral)" delay={0.24} />
+          <Gauge1C1 label="Savings Goal" value={0.41} valueLabel="reached" color="var(--color-coral)" delay={0.32} />
         </Card>
 
-        <Card name="LiveDonut" description="Stacked-circle donut; segments animate via stroke-dash, not a conic-gradient.">
-          <GlassCard className="w-[220px]">
-            <div className="flex items-center gap-4 p-5">
-              <LiveDonut
-                segments={[
-                  { label: "Spend", value: 54, color: "#e76624" },
-                  { label: "Save", value: 28, color: "#9887ef" },
-                  { label: "Invest", value: 18, color: "rgba(255,255,255,0.15)" },
-                ]}
-              />
-              <div className="text-left text-xs text-white/50 light:text-black/50">
-                <p className="flex items-center gap-1.5"><span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: "#e76624" }} />Spend 54%</p>
-                <p className="flex items-center gap-1.5"><span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: "#9887ef" }} />Save 28%</p>
-                <p className="flex items-center gap-1.5"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-white/15 light:bg-black/15" />Invest 18%</p>
-              </div>
-            </div>
-          </GlassCard>
-        </Card>
-
-        <Card name="AnimatedNumber + LiveBadge" description="The base signal: a spring-tweened number plus a pulsing status dot.">
-          <GlassCard className="w-[220px]">
-            <div className="p-5 text-center">
-              <AnimatedNumber value={activeUsers[activeUsers.length - 1]} className="block text-[24px] font-extralight text-white light:text-black" />
-              <LiveBadge className="mt-2 justify-center" />
-            </div>
-          </GlassCard>
-        </Card>
-
-        <Card name="RankedList1C1" description="Ranked horizontal bars — biggest contributors at a glance (top spending categories, top merchants).">
-          <RankedList1C1 label="Top Spending Categories" items={spendCategories} delay={0.3} />
-        </Card>
-
-        <Card name="Heatmap1C1" description="Intensity grid over time — spend density, login frequency, usage patterns.">
-          <Heatmap1C1 label="Spending Intensity" caption="Last 4 weeks" values={spendHeatmap} rowLabels={["W1", "W2", "W3", "W4"]} delay={0.36} />
-        </Card>
-
-        <Card name="Queue1C1" description="Ranked items that need a decision, each tagged with a status chip.">
-          <Queue1C1 label="Approval Queue" items={approvalQueue} delay={0.42} />
-        </Card>
-
-        <Card name="NetworkGraph1C2" description="Connected nodes with activity traveling the edges — linked accounts, active integrations, a service map.">
-          <NetworkGraph1C2 label="Connected Services" nodes={networkNodes} edges={networkEdges} delay={0.48} />
-        </Card>
-
-        <Card
-          name="Gauge2C3"
-          description="Speedometer dial + verdict + ranked driver bars — one dial, one headline, what's pushing it."
-          className="md:col-span-2"
-        >
+        <Card name="Gauge2C3" description="Speedometer dial + verdict + ranked driver bars — one dial, one headline, what's pushing it." className="md:col-span-2">
           <Gauge2C3
             eyebrow="Risk Level"
             label="Composite Risk, Now"
@@ -270,159 +241,160 @@ export function LiveDataLibrary() {
             status="High"
             statusTone="amber"
             drivers={riskDrivers}
-            delay={0.54}
+            delay={0.4}
           />
         </Card>
 
-        <Card
-          name="Timeline1C1"
-          description="Wide, single-row milestone track — stage to stage (report to resolution, order to delivery)."
-          className="md:col-span-3"
-        >
-          <Timeline1C1 label="Dispute Resolution Timeline" milestones={disputeTimeline} delay={0.6} />
+        <Card name="RankedList1C1" description="Ranked horizontal bars — biggest contributors at a glance.">
+          <RankedList1C1 label="Top Spending Categories" items={spendCategories} delay={0.48} />
         </Card>
-      </div>
 
-      <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Composed dashboard cards</h2>
-      <p className="mt-2 text-left text-sm text-white/50 light:text-black/50">
-        The five cards used across the hero and CTA sections — each is one of the primitives above, skinned.
-      </p>
-      <div className="relative mt-6 flex flex-wrap items-start gap-8 py-6">
-        <Card name="BarChart1C1" description="LiveBars + AnimatedNumber.">
-          <BarChart1C1 delay={0} />
+        <Card name="Heatmap1C1" description="Intensity grid over time — activity density, usage patterns.">
+          <Heatmap1C1 label="Activity Intensity" caption="Last 4 weeks" values={spendHeatmap} rowLabels={["W1", "W2", "W3", "W4"]} delay={0.56} />
         </Card>
-        <Card name="Sparkline1C1" description="Same card as the Primitives section above, configured as a growth readout.">
-          <Sparkline1C1 label="Investment Growth" series={investment} format={(n) => `$${(n / 1000).toFixed(0)}K`} width={280} delay={0.08} />
+
+        <Card name="Queue1C1" description="Ranked items that need a decision, each tagged with a status chip.">
+          <Queue1C1 label="Approval Queue" items={approvalQueue} delay={0.64} live={false} />
         </Card>
-        <Card name="Donut1C2" description="LiveDonut + AnimatedNumber, three independently live segments.">
-          <Donut1C2 delay={0.16} />
+
+        <Card name="NetworkGraph1C2" description="Connected nodes with activity traveling the edges — linked accounts, active integrations, a service map.">
+          <NetworkGraph1C2 label="Connected Services" nodes={networkNodes} edges={networkEdges} delay={0.72} live={false} />
         </Card>
+
+        <Card name="Timeline1C1" description="Wide milestone track — stage to stage (report to resolution, order to delivery)." className="md:col-span-3">
+          <Timeline1C1 label="Dispute Resolution Timeline" milestones={disputeTimeline} delay={0.8} live={false} />
+        </Card>
+
+        <Card name="Donut1C2" description="Stacked-ring donut, three independently animated segments.">
+          <Donut1C2 delay={0.88} live={false} segments={donutSegments} balance={91_762} />
+        </Card>
+
+        <Card name="Donut2C1" description="Same donut shape, single dataset — this kit's generic chart dataset.">
+          <Donut2C1 points={chartPoints} label="Donut" />
+        </Card>
+
+        <Card name="BarChart1C1" description="Bars + a headline number.">
+          <BarChart1C1 delay={0.96} live={false} series={balanceSeries} />
+        </Card>
+
+        <Card name="BarChart2C1" description="Bars that rise into place on scroll-into-view.">
+          <BarChart2C1 />
+        </Card>
+
+        <Card name="BarChart3C1" description="Same generic dataset as the two charts above, bar mode.">
+          <BarChart3C1 points={chartPoints} label="Bar" />
+        </Card>
+
+        <Card name="LineChart1C1" description="Same generic dataset, line mode.">
+          <LineChart1C1 points={chartPoints} label="Line" />
+        </Card>
+
         <Card name="Receipt1C1" description="A single settled payment — static by design, with an entrance pulse.">
-          <Receipt1C1 delay={0.24} />
+          <Receipt1C1 delay={1.04} />
         </Card>
-        <Card name="Feed1C1" description="Same card as the generic feed below, configured with a transaction preset: a new row streams in every ~3.4s.">
-          <Feed1C1 title="Recent Transactions" initialEntries={seedTransactions} generateEntry={generateTransactionEntry} intervalMs={3400} maxItems={2} delay={0.32} />
+
+        <Card name="Feed1C1" description="A streaming list of entries — pass a fixed list, or a generator to drive it live." className="md:col-span-2">
+          <Feed1C1 title="Recent Transactions" entries={feedEntries} maxItems={3} delay={1.12} live={false} />
+        </Card>
+
+        <Card name="Directory1C1" description="Tabbed location switcher with a cross-fading detail panel.">
+          <Directory1C1 locations={officeLocations} />
         </Card>
       </div>
 
-      <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Generic live feed</h2>
-      <div className="mt-6">
-        <Card name="Feed1C1" description="Fully generic — pass any entry generator. This one streams fraud/payment alerts.">
-          <Feed1C1 title="Account Alerts" initialEntries={[generateAlert(), generateAlert()]} generateEntry={generateAlert} intervalMs={2600} maxItems={4} />
+      <SectionHeading
+        title="Navigation"
+        description="Every navbar pattern in the kit, full width — these are meant to span the page, not sit in a grid cell."
+      />
+      <div className="mt-6 flex flex-col gap-12">
+        <NavSample name="PillNav (sliding)" description="Sliding pill, text inverts via mix-blend-mode.">
+          <PillNav items={pillNavItems} variant="sliding" defaultActiveId="work" />
+        </NavSample>
+        <NavSample name="PillNav (gooey)" description="CSS blur-halo approximation of a gooey navbar.">
+          <PillNav items={pillNavItems} variant="gooey" defaultActiveId="studio" />
+        </NavSample>
+        <NavSample name="PillNav (island)" description="Scroll down to collapse it, scroll up to expand.">
+          <PillNav items={pillNavItems} variant="island" defaultActiveId="index" />
+        </NavSample>
+        <NavSample name="LiquidGlassMenu" description="Frosted dropdown, sliding row highlight.">
+          <LiquidGlassMenu items={glassMenuItems} />
+        </NavSample>
+        <NavSample name="MegaMenuNav" description="Multi-column dropdown navbar with simple links alongside.">
+          <MegaMenuNav columns={megaColumns} simpleLinks={[{ label: "Pricing" }, { label: "Login" }]} />
+        </NavSample>
+      </div>
+
+      <SectionHeading title="Buttons" />
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <Card name="ArrowFillButton" description="Arrow slides in on hover.">
+          <ArrowFillButton>Get started</ArrowFillButton>
+        </Card>
+        <Card name="DotButton" description="A dot marks the hover state.">
+          <DotButton>Learn more</DotButton>
+        </Card>
+        <Card name="UnderlineButton" description="Underline draws in on hover.">
+          <UnderlineButton>View case study</UnderlineButton>
+        </Card>
+        <Card name="GlassBackButton" description="Frosted-glass back control.">
+          <GlassBackButton />
+        </Card>
+        <Card name="ShaderButton" description="CSS gradient-band approximation of a live GPU shader.">
+          <ShaderButton>Launch</ShaderButton>
+        </Card>
+        <Card name="Contact1C1" description="Morphs into a contact card on click.">
+          <Contact1C1 name="Priya Shah" role="Studio Lead" email="priya@brandmark.co" ctaLabel="Hire me" />
         </Card>
       </div>
+
+      <SectionHeading title="Display" description="Interactive primitives that aren't cards and aren't navigation." />
+      <div className="mt-6 grid gap-6 md:grid-cols-3">
+        <Card name="ThemeSwitcher" description="Light/dark toggle, three control styles.">
+          <div className="flex flex-col items-center gap-4">
+            <ThemeSwitcher variant="segmented" />
+            <div className="flex items-center gap-4">
+              <ThemeSwitcher variant="switch" />
+              <ThemeSwitcher variant="button" />
+            </div>
+          </div>
+        </Card>
+
+        <Card name="Deck1C1 — closed" description="Click to open the stack.">
+          <Deck1C1 items={deckItems} variant="cover" coverLabel="Preview" />
+        </Card>
+
+        <Card name="Deck1C1 — open" description="The same component, already fanned open — hover to fan it live.">
+          <Deck1C1 items={deckItems} variant="deck" />
+        </Card>
+
+        <Card name="Cycle1C1" description="Steps placed evenly around a circle — hover a step to see its detail." className="md:col-span-2">
+          <Cycle1C1 steps={cycleSteps} size={280} />
+        </Card>
+
+        <Card name="Badge1C1" description="Status dot, three motion styles.">
+          <div className="flex items-center gap-6">
+            <Badge1C1 status="good" motion="pulse" />
+            <Badge1C1 status="warning" motion="shake" />
+            <Badge1C1 status="critical" motion="glow" />
+          </div>
+        </Card>
+
+        <Card name="Accordion2C1" description="One-open-at-a-time disclosure list." className="md:col-span-2">
+          <Accordion2C1 reviews={reviewList} className="w-full" />
+        </Card>
+
+        <Card name="Tiles1C1" description="Click a tile to grow it, others narrow." className="md:col-span-3">
+          <Tiles1C1 items={expandCards} />
+        </Card>
+      </div>
+
       </div>
 
       <div className="mx-auto max-w-[1280px] px-6">
-        <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Sections</h2>
-        <p className="mt-2 text-left text-sm text-white/50 light:text-black/50">
-          <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">ScrollOrbitGallery</code>,{" "}
-          <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">StickyCardStack</code>,{" "}
-          <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">MegaMenuNav</code> — all scroll-pinned or full-bleed, keep scrolling through them.
-        </p>
+        <SectionHeading title="Page showcases" description="Full-bleed, scroll-pinned sections — not cards, built to span the whole page." />
       </div>
-      <ScrollOrbitGallery />
-      <StickyCardStack />
-      <MegaMenuNav columns={megaColumns} simpleLinks={[{ label: "Pricing" }, { label: "Login" }]} />
-
-      <div className="mx-auto max-w-[1280px] px-6">
-        <h2 className="mt-16 text-left text-xl font-light text-white light:text-black">Framer-inspired primitives</h2>
-        <p className="mt-2 max-w-xl text-left text-sm text-white/50 light:text-black/50">
-          Studied from Framer marketplace listings, then rebuilt from scratch per the project's own
-          rule — see <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm light:bg-black/10">docs/component-architecture.md</code> for what each one was built from and any scope calls made along the way.
-        </p>
-        <div className="mt-6 grid gap-6 md:grid-cols-3">
-          <Card name="Directory1C1" description="Office Location Card — tabbed location switcher with cross-fading detail panel.">
-            <Directory1C1 locations={officeLocations} />
-          </Card>
-
-          <Card name="Deck1C1 (cover)" description="Milk Glass Folder — frosted front; click to fan the deck open.">
-            <Deck1C1 items={fanItems} variant="cover" coverLabel="Interiors" />
-          </Card>
-
-          <Card name="Deck1C1 (deck)" description="Card Stacker — hover to fan the deck directly.">
-            <Deck1C1 items={fanItems} variant="deck" />
-          </Card>
-
-          <Card name="BarChart2C1" description="Bar Graph — bars rise into place on scroll-into-view.">
-            <BarChart2C1 />
-          </Card>
-
-          <Card name="BarChart3C1" description="Chart Visual, bar mode — split 2026-12-19 from the old three-way switchable card into its own named card (one dataset, three sibling cards).">
-            <BarChart3C1 points={chartPoints} label="Bar" />
-          </Card>
-
-          <Card name="LineChart1C1" description="Chart Visual, line mode — same dataset, its own card now.">
-            <LineChart1C1 points={chartPoints} label="Line" />
-          </Card>
-
-          <Card name="Donut2C1" description="Chart Visual, donut mode — same dataset, its own card now (reuses LiveDonut, same as Donut1C2 above but a different connector shape).">
-            <Donut2C1 points={chartPoints} label="Donut" />
-          </Card>
-
-          <Card name="Cycle1C1" description="12 Cycle Diagram — steps placed evenly around a circle; hover to open a step." className="md:col-span-2">
-            <Cycle1C1 steps={cycleSteps} size={280} />
-          </Card>
-
-          <Card name="ThemeSwitcher (segmented / switch / button)" description="Dark Mode Toggle — behavior-only rebuild (source was locked); sits on the kit's existing theme context.">
-            <div className="flex flex-col items-center gap-4">
-              <ThemeSwitcher variant="segmented" />
-              <div className="flex items-center gap-4">
-                <ThemeSwitcher variant="switch" />
-                <ThemeSwitcher variant="button" />
-              </div>
-            </div>
-          </Card>
-
-          <Card name="PillNav (sliding)" description="Sliding Pill Navbars — shared-layout pill, text inverts via mix-blend-mode.">
-            <PillNav items={pillNavItems} variant="sliding" defaultActiveId="work" />
-          </Card>
-
-          <Card name="PillNav (gooey)" description="Gooey Navbar — CSS blur-halo approximation of the original's true SVG fillet-path joins.">
-            <PillNav items={pillNavItems} variant="gooey" defaultActiveId="studio" />
-          </Card>
-
-          <Card name="PillNav (island)" description="Dynamic Island Nav — scroll down to collapse it, scroll up to expand.">
-            <PillNav items={pillNavItems} variant="island" defaultActiveId="index" />
-          </Card>
-
-          <Card name="LiquidGlassMenu" description="Liquid Glass Menu — frosted dropdown, sliding row highlight.">
-            <LiquidGlassMenu items={glassMenuItems} />
-          </Card>
-
-          <Card name="Hover buttons" description="Arrow Fill, Dot, Underline, Glass Back — one hover micro-interaction each.">
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <ArrowFillButton>Get started</ArrowFillButton>
-              <DotButton>Learn more</DotButton>
-              <UnderlineButton>View case study</UnderlineButton>
-              <GlassBackButton />
-            </div>
-          </Card>
-
-          <Card name="Contact1C1" description="Contact Button — morphs into a contact card on click.">
-            <Contact1C1 name="Priya Shah" role="Studio Lead" email="priya@brandmark.co" ctaLabel="Hire me" />
-          </Card>
-
-          <Card name="ShaderButton" description="Shader Button — CSS gradient-band approximation of the original's live GPU shader.">
-            <ShaderButton>Launch</ShaderButton>
-          </Card>
-
-          <Card name="Tiles1C1" description="Expand Image Cards — click a card to grow it, others narrow." className="md:col-span-3">
-            <Tiles1C1 items={expandCards} />
-          </Card>
-
-          <Card name="Accordion2C1" description="Review Accordion — one-open-at-a-time testimonial disclosure." className="md:col-span-2">
-            <Accordion2C1 reviews={reviewList} className="w-full" />
-          </Card>
-
-          <Card name="Badge1C1 (pulse / shake / glow)" description="Activity Badge — status dot, three motion styles, all pure CSS.">
-            <div className="flex items-center gap-6">
-              <Badge1C1 status="good" motion="pulse" />
-              <Badge1C1 status="warning" motion="shake" />
-              <Badge1C1 status="critical" motion="glow" />
-            </div>
-          </Card>
-        </div>
+      <div className="mt-10">
+        <ScrollOrbitGallery />
+        <StickyCardStack />
       </div>
       </div>
     </ThemeProvider>

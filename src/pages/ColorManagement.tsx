@@ -169,7 +169,7 @@ function ColorManagementContent() {
 export function ColorManagement() {
   return (
     <ThemeProvider>
-      <Navbar brand="Brandmark" />
+      <Navbar />
       <ColorManagementContent />
     </ThemeProvider>
   );
