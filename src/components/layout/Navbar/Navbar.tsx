@@ -20,6 +20,7 @@ export interface NavbarProps {
 
 const pageLinks: PageLink[] = [
   { label: "Library", to: "/library" },
+  { label: "UI Kit", to: "/ui-kit" },
   { label: "Colors", to: "/colors" },
   { label: "Typography", to: "/typography" },
   { label: "History", to: "/history" },
@@ -40,7 +41,7 @@ export function Navbar({ className }: NavbarProps) {
         <div className="hidden items-center gap-6 lg:flex">
           <nav className="flex items-center gap-6">
             {pageLinks.map((l) => (
-              <Link key={l.to} to={l.to} className={pathname === l.to ? activeLinkClass : linkClass}>
+              <Link key={l.to} to={l.to} className={pathname.startsWith(l.to) ? activeLinkClass : linkClass}>
                 {l.label}
               </Link>
             ))}

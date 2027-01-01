@@ -119,3 +119,36 @@ export function withRgb(existing: string, hex: string): string {
   if (!next) return existing;
   return toCssString({ ...next, a: prev ? prev.a : 1 });
 }
+
+function clampL(l: number): number {
+  return Math.min(100, Math.max(0, l));
+}
+
+export interface AccentStates {
+  hover: string;
+  active: string;
+  subtle: string;
+  focus: string;
+}
+
+/**
+ * Derives a color's interactive states from one base value — same hue and
+ * saturation, lightness shifted for hover/active, alpha-tinted for
+ * subtle/focus — so editing one swatch updates all four instead of hand-
+ * tuning each separately.
+ */
+export function deriveAccentStates(input: string): AccentStates {
+  const rgba = parseColor(input);
+  if (!rgba) return { hover: input, active: input, subtle: input, focus: input };
+  const hsl = rgbToHsl(rgba);
+
+  const hover = hslToRgb({ ...hsl, l: clampL(hsl.l - 8) });
+  const active = hslToRgb({ ...hsl, l: clampL(hsl.l - 16) });
+
+  return {
+    hover: toCssString({ ...hover, a: clamp01(rgba.a) }),
+    active: toCssString({ ...active, a: clamp01(rgba.a) }),
+    subtle: toCssString({ r: rgba.r, g: rgba.g, b: rgba.b, a: 0.14 }),
+    focus: toCssString({ r: rgba.r, g: rgba.g, b: rgba.b, a: 0.45 }),
+  };
+}

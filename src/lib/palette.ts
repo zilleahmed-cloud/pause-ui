@@ -1,10 +1,25 @@
+import { deriveAccentStates } from "./colorFlip";
+
 export type Mode = "dark" | "light";
 
 export type RoleKey = "ink" | "surface" | "surface2" | "line" | "lineStrong" | "paper" | "muted" | "faint";
 export type AccentKey = "amber" | "coral" | "violet";
+export type AccentState = "hover" | "active" | "subtle" | "focus";
 
 export const ROLE_ORDER: RoleKey[] = ["ink", "surface", "surface2", "line", "lineStrong", "paper", "muted", "faint"];
 export const ACCENT_ORDER: AccentKey[] = ["amber", "coral", "violet"];
+export const ACCENT_STATE_ORDER: AccentState[] = ["hover", "active", "subtle", "focus"];
+export const ACCENT_STATE_LABEL: Record<AccentState, string> = {
+  hover: "Hover",
+  active: "Active",
+  subtle: "Subtle bg",
+  focus: "Focus ring",
+};
+
+/** e.g. accentStateVar("amber", "hover") -> "--color-amber-hover" */
+export function accentStateVar(accent: AccentKey, state: AccentState): string {
+  return `${ACCENT_VAR[accent]}-${state}`;
+}
 
 export const ROLE_VAR: Record<RoleKey, string> = {
   ink: "--color-ink",
@@ -108,8 +123,11 @@ export function applyOverrides(overrides: ColorOverrides, mode: Mode) {
     else root.removeProperty(ROLE_VAR[role]);
   }
   for (const accent of ACCENT_ORDER) {
-    const value = overrides.accent[accent];
-    if (value) root.setProperty(ACCENT_VAR[accent], value);
-    else root.removeProperty(ACCENT_VAR[accent]);
+    const value = overrides.accent[accent] ?? DEFAULT_ACCENTS[accent];
+    root.setProperty(ACCENT_VAR[accent], value);
+    const states = deriveAccentStates(value);
+    for (const state of ACCENT_STATE_ORDER) {
+      root.setProperty(accentStateVar(accent, state), states[state]);
+    }
   }
 }

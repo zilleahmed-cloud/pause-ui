@@ -90,8 +90,40 @@ This refines something already implemented site-wide: pages are full browser wid
 content and no visible framing border (done, see `index.css`/page-shell structure). The grid-variant
 and orientation-based-margin system is the next layer of detail on top of that, not yet built.
 
-**Open:** which specific grid variants to formalize, which CSS grid library (if any) to adopt as-is,
-and the exact portrait/landscape margin percentages.
+### Built: `Grid` (2027-01-01)
+
+Resolves the "Open" item below. Source picked from the GitHub shortlist earlier in this doc: of
+React Bits/Motion-Primitives (not full systems), Mantine, Chakra, Ant Design, shadcn, TailAdmin,
+AdminLTE — **Mantine's `Grid`/`SimpleGrid`** has the only genuinely defined, documented, versioned
+grid API among them (named column/spacing props, responsive breakpoint object syntax); TailAdmin
+is just inline Tailwind grid classes per page, AdminLTE inherits Bootstrap's grid rather than having
+its own. Per the kit's standing rule, this was **studied and rebuilt in our own CSS, not installed
+as a dependency** — Mantine itself was not added to `package.json`.
+
+- `src/components/grid/Grid/Grid.tsx` — new `grid/` category (sibling to `track/`, added earlier this
+  week for the same reason: a concept the doc named before anything existed to put under it).
+  `variant: "4x4" | "5x5" | "6x4"` — landscape-columns × portrait-columns. Each variant has its own
+  side-margin percentage (tighter on 4x4/5x5, wider on 6x4), resolving the "defined side-margin
+  percentage" requirement above.
+- Reflow is width-based via a CSS container query (`@container`) on the grid's own wrapper, not the
+  `orientation` media feature and not a page-level viewport breakpoint — the doc's own phrasing
+  ("portrait... phone, or a narrow window") means window width, not device orientation, and a
+  container query means each `Grid` reflows by its own box, correctly even inside a narrower parent
+  on an otherwise-wide page.
+- One catch worth recording: a size-container's own `@container` rules can't target the *same*
+  element that declares `container-type` — the container only queries its descendants. `Grid`
+  renders a `.pui-grid-container` wrapper (declares containment) around the actual `.pui-grid`
+  (the queried, styled element) for exactly this reason.
+- Wired into a new **Grids** library category — `src/pages/library/GridsPage.tsx`, route
+  `/library/grids`, added to `LibraryIndex` and `LibrarySubNav` alongside the existing five.
+  Verified in-browser at both a wide (1440px) and narrow (600px) emulated width: 6x4 genuinely
+  switches column count and margin at its 820px threshold; 4x4/5x5 hold their column count and only
+  adjust margin. `tsc --noEmit` clean, no console errors.
+
+**Resolved by the "Built: `Grid`" entry above** (variants, source library, and default margin
+percentages all settled there). Still open: whether more variants beyond 4x4/5x5/6x4 get added, and
+whether any existing `sections/` page component should be ported to sit inside a `Grid` rather than
+its current ad hoc `max-w-*`/`px-*` wrapper.
 
 ## Naming convention — name by function, not by fintech content
 
@@ -791,3 +823,336 @@ The "to become `pause-ui`" plan mentioned at the top of this doc is now done, no
 - The local folder on this machine was renamed from `fintech-ui-kit` to `pause-ui` to match. Only
   this existing checkout needed a manual rename — any future `git clone` of the renamed repo gets a
   `pause-ui` folder automatically, so the two-laptop setup stays consistent without extra steps.
+
+## GitHub shortlist — reviewed, with verdicts (2026-12-31)
+
+Earlier, a second shortlist (distinct from the Framer shortlist above) was researched from
+GitHub-hosted component libraries, but work pivoted to Framer at the time and these were never
+logged or acted on. Reviewed now, with a verdict per item:
+
+- **React Bits** (`reactbits.dev`) — animated primitives, not a full system. Look/learn only.
+- **Motion-Primitives** (`motion-primitives.com`) — same category as React Bits, simpler
+  component-sized pieces. Look/learn only.
+- **HeroUI** (`heroui.com`) — a complete, modern library with a contemporary look. **Candidate to
+  use** — this is the one to pull from for the Display layer (see Container vs. Display split
+  below).
+- **Mantine** (`mantine.dev`) — "a nice system, but wasn't really explanative." Lukewarm, not
+  selected.
+- **Chakra UI** (`chakra-ui.com`) — "too boxy and too primitive." Rejected.
+- **Ant Design** (`ant.design`) — same verdict as Chakra, "too boxy and too primitive." Rejected.
+- **shadcn/ui** (`ui.shadcn.com`), **Shadcn Space** (`shadcnspace.com/blocks`), **Shadcn Admin**
+  (`shadcn-admin.netlify.app`) — "mostly website... everything in this section were UI." Rejected.
+- **TailAdmin** (`tailadmin.com`), **AdminLTE** (`adminlte.io`) — "look like dashboards from 2016
+  or 15... too generic." Rejected.
+
+## Container vs. Display — the split that came out of reviewing both shortlists (2026-12-31)
+
+Reviewing the GitHub shortlist against the Framer one produced a concrete split for how new
+components get built from here:
+
+- **Container** — this kit's own custom scroll/motion layer (the `sections/` page components,
+  e.g. `StickyCardStack`, `ScrollOrbitGallery`). The plan is to keep growing this family with
+  genuinely distinct mechanics, not reskins of the same one.
+- **Display** — the actual content/data shown inside a container's slots. For this layer, pull
+  from **HeroUI** and skin it to this kit's tokens, instead of hand-building everything from
+  scratch the way the existing cards were built.
+
+HeroUI has not been added as a dependency yet — absorption from it hasn't started.
+
+## Library site restructured into one page per category (2026-12-31)
+
+The single `/library` page (every category stacked on one long scroll) was split into its own
+route per category, so the site scales as more categories get absorbed (from HeroUI and elsewhere)
+instead of growing one page indefinitely:
+
+- `/library` — index, links out to each category.
+- `/library/cards`, `/library/navigation`, `/library/buttons`, `/library/primitives`,
+  `/library/sections` — one page per existing section heading from the old page, unchanged
+  content, just split apart. `sections/` page-showcases (`ScrollOrbitGallery`, `StickyCardStack`)
+  now sit under `/library/sections`.
+- New files under `src/pages/library/`: `LibraryIndex.tsx`, `CardsPage.tsx`, `NavigationPage.tsx`,
+  `ButtonsPage.tsx`, `PrimitivesPage.tsx`, `SectionsPage.tsx`, `LibrarySubNav.tsx` (the tab strip
+  shown on every category page), and `shared.tsx` (the `Card`/`NavSample`/`SectionHeading`
+  helpers and the `LibraryPageShell` wrapper, factored out of the old single-file page).
+- The old `src/pages/LiveDataLibrary.tsx` is removed — fully replaced by the files above.
+- The main `Navbar`'s "Library" link now matches on `pathname.startsWith("/library")` instead of
+  an exact match, so it stays highlighted across every category sub-page.
+
+### Built: Waitlist Form → `MultiStepForm1C1` (2026-12-31)
+
+Source: [Waitlist Form](https://www.framer.com/marketplace/components/waitlist-form/) (free Framer
+marketplace component, live preview `multistepwaitlistform.framer.website`). Per instruction, only
+the form mechanic was taken — none of the source's visual styling (its dark gradient background,
+its exact colors/fonts) carried over; it's skinned entirely in this kit's own tokens.
+
+Mechanic verified live, step by step, before rebuilding:
+- Segmented progress bar (one filled segment per completed step) + an eyebrow pill + "n / total"
+  counter, both per-step.
+- Step 1 — plain fields (text/email), no gating.
+- Step 2 — single-select card grid (2-col), radio-dot indicator, Continue disabled until a card is
+  chosen.
+- Step 3 — multi-select chip row, live "n selected" counter, selecting an "Other"-type chip reveals
+  an animated free-text input beneath the chips.
+- Step 4 — read-only summary pulling forward every previous answer, optional extra fields, a
+  required consent checkbox gating the submit button.
+- Success state — checkmark, confirmation message, a reset ("start over") action.
+
+Built as a generic, config-driven primitive — `src/components/primitives/MultiStepForm1C1/` — not
+hardcoded to waitlist copy: a `steps` array of four step-type shapes (`fields` / `single-select` /
+`multi-select` / `summary`), each step typed by a discriminated union (`FormStepDef`). Demoed on
+`/library/primitives` with the original's own copy as the demo config (in the page, not the
+component — keeps the primitive itself topic-agnostic). Verified end-to-end in the browser:
+per-step gating, the "Other" reveal, consent-gated submit, and the success state all work.
+
+## Observed, not yet absorbed: Openbrief (2026-12-31)
+
+[`ovo-openbrief.framer.website`](https://ovo-openbrief.framer.website/) — a one-page
+strategy/operations advisory site, observed in full (scrolled start to finish) but nothing decided
+yet on what (if anything) to pull from it. Notable patterns seen, for reference when a decision is
+made:
+
+- **Hero with a floating availability/status card** overlaid on a full-bleed landscape photo —
+  avatar stack, an "OPEN" status pill, availability copy, a "Start a conversation" link with a
+  circular arrow-icon button. Not something already in this kit.
+- **Scroll-linked text reveal** — a paragraph/heading's words progressively darken (opacity) as the
+  page scrolls, continuously tied to scroll position rather than a one-time fade-up trigger. Used
+  repeatedly through the page (intro paragraph, a section headline, "How we work" headline) — reads
+  as the site's one consistent signature motion device (a genuine "track component" candidate per
+  the category above), and is a different mechanic from the generic scroll-reveal fade-up already
+  ruled out earlier in the stacking-card research.
+- **Stacked alternating light/dark "service" cards** — full-width cards (3 seen) with icon circle,
+  index number (01./02./03.), title, description, and a row of tag pills.
+- **Stat band with vertical dividers**, used twice — once plain, once over a full-bleed dark
+  textured photo background with small circular arrow-icon buttons under each stat.
+- **A genuinely numbered 2×2 process grid** ("The first ninety days" — Diagnose/Decide/
+  Mobilise/Embed, each with a day-range and description) — a real sequence, not a decorative
+  01/02/03 label.
+- Grayscale trusted-by logo strip, blog/insight teaser cards with category tags, a closing full-bleed
+  CTA band matching the hero's visual treatment.
+
+## Audited: Nubo + Openbrief `/about` (2026-12-31)
+
+Full element audit of [`nubo.framer.website`](https://nubo.framer.website/) (home page) and
+[`ovo-openbrief.framer.website/about`](https://ovo-openbrief.framer.website/about), done
+section-by-section with the user giving a take/skip verdict on each. Verdicts below; nothing built
+yet — this is the list to work from next.
+
+**Nubo — priority mechanics (what the user specifically asked to look at):**
+- **Page-to-page transition — TAKE.** Confirmed via DOM inspection to be a client-side route swap,
+  not a reload: opening the nav menu then clicking a link left the menu open over the new page's
+  content, which only happens if content is swapped in place. No wipe/fade layered on top — the
+  "transition" is just a clean instant swap with no reload flicker.
+- **Nav bar open/close — TAKE.** Not a side-drawer. A centered pill (measured closed: 190×52px)
+  grows in place into a tall panel (measured open: 374×700px), both sharing the same horizontal
+  midpoint and top edge — reads as the pill itself expanding/shrinking, not a menu appearing over
+  content. Open panel: logo + close (✕) at top, plain vertical link list, divider, repeated content
+  (countdown), tagline footer.
+
+**Nubo — homepage sections:**
+- Hero (full-bleed photo/video, eyebrow badge, one-italic-word headline, two CTA pills, client-logo
+  strip) — **TAKE**
+- Capabilities carousel (center-focused, next card peeks, play/pause + segmented autoplay progress
+  bar) — **TAKE**
+- Repeating use-case "story" card (labeled full-bleed photo → headline → body → divider → caption →
+  "Read the story →") — **TAKE**
+- Live stat card (label row, odometer-style count-up number, description, footer row with sample
+  size + status) — **TAKE**
+- FAQ accordion toggle icon (`⋮` instead of chevron/plus) — **TAKE**
+- Materials/spec section (2-line headline, tag pills, label/value spec table, exploded-parts photo)
+  — **TAKE**
+- Fabric gallery (large image + thumbnail strip + dot pagination, swatch/spec-sheet pill CTAs) —
+  **TAKE**
+- Pricing (integrations logo marquee, 3 tier cards incl. "MOST POPULAR", small circular photo per
+  tier, price, pill badge, bullet list, "CHOOSE PLAN" pill) — **TAKE**
+- Testimonial card (star rating + score, quote, divider, avatar + status pill, name/location) —
+  **TAKE**
+- Footer (giant faded outline wordmark, 3-column link list, newsletter signup, copyright bar) —
+  **SKIP**
+
+**Openbrief `/about` sections:**
+- Hero (breadcrumb, italic-word headline, 3 stacked stat rows in one card, then a separate full-bleed
+  image with a floating pill badge overlapping its corner) — **TAKE**
+- Scroll-reveal narrative headline (progressive word-by-word fade tied to scroll position) — **SKIP**
+- Vertical timeline (dot + oversized grey year number + bold milestone title + grey description,
+  latest entry's dot colored differently as "current") — **TAKE**
+- Leadership grid (2-col black-and-white portraits, circular LinkedIn-icon badge overlaid
+  bottom-right, name/role below) — **SKIP**
+- Offices list (stacked location cards: status pill + timezone code + city name + divider + address +
+  email; HQ card styled dark/inverted to stand out from the light ones) — **TAKE**
+- Careers block (single dark rounded panel: headline + subcopy + lime CTA pill + caption, full-bleed
+  photo filling the bottom of the same panel) — **SKIP**
+- Closing CTA → footer (full-bleed photo carries through with no hard break into the footer content,
+  ending in a giant outline wordmark) — **TAKE.** Needs a moody landscape-style photo; pause-ui has no
+  real photography in the kit yet, so build it with the existing `MediaPlaceholder` primitive standing
+  in for the shot (same pattern already used in `ScrollOrbitGallery`), swapped for a real image later.
+
+Shared patterns noticed across both sites, independent of the per-section verdicts above: one
+italicized word per headline for emphasis, floating pill badges overlapping photos, and a giant
+wordmark closing out the footer.
+
+## Built: all 15 "TAKE" patterns from the Nubo + Openbrief audit (2027-01-01)
+
+Every pattern marked **TAKE** above is now built and wired into the library. Nothing from the
+reference sites was copied directly — each is rebuilt from the behavioral/visual notes in the audit
+above, in this kit's own tokens and conventions.
+
+**Track components** (new category, first entries — see "Track components" section earlier in this
+doc, previously concept-only):
+- `PageTransition1C1` (`src/components/track/PageTransition1C1/`) — the page-to-page transition
+  mechanic. Demonstrated with mock pages rather than wired into the real site router/Navbar (which
+  would need a Layout+Outlet restructure touching every page — a separate decision, not bundled into
+  this build). Wired into `/library/navigation`, new "Track components" subsection.
+
+**Navigation:**
+- `PillNav` gained a fourth variant, `variant="morph"` — the nav-bar pill-grows-into-panel mechanic,
+  driven by Framer Motion's `layout` prop. Wired into `/library/navigation`.
+
+**Sections** (`src/components/sections/`):
+- `Hero2` — Nubo's full-bleed-photo hero (eyebrow, italic-word headline, two CTAs, logo strip).
+- `Hero3` — Openbrief's hero (breadcrumb, italic-word headline, stacked stat-row card, floating badge
+  over a full-bleed image).
+- `SpecSection` — materials/spec section (headline, tag pills, spec table, photo).
+- `CTAFooterBand` — closing CTA → footer, built with `MediaPlaceholder` standing in for the photo per
+  the earlier photo-sourcing decision.
+- `PricingSection2` (composes the new `PricingCard2`) — integrations marquee + 3 tiers incl.
+  "MOST POPULAR".
+- All wired into `/library/sections`, stacked below the existing `ScrollOrbitGallery`/`StickyCardStack`.
+
+**Primitives** (`src/components/primitives/`):
+- `Carousel2C1` — center-focused capabilities carousel: next card peeks, play/pause + segmented
+  autoplay progress bar (new `animate-carousel-progress` CSS keyframe in `index.css`, not a
+  framer-motion `animate`+`Infinity` loop, per the kit's "CSS keyframes for infinite/timed loops"
+  convention).
+- `Gallery1C1` — large image + thumbnail strip + dot pagination + swatch/spec-sheet pill CTAs.
+- `Accordion1C1` gained a `toggleIcon?: "plus" | "dots"` prop — `"dots"` renders Nubo's `⋮` glyph
+  (recolors on open, doesn't rotate) instead of the rotating `+`.
+- All wired into `/library/primitives`.
+
+**Cards** (`src/components/cards/`):
+- `Story1C1` — repeating use-case story card (photo → headline → body → divider → caption → "Read
+  the story →").
+- `Testimonial1C1` — single testimonial card (star rating + score, quote, avatar + status pill).
+- `Stat1C1` (`cards/live/`) — live stat card (label row, `AnimatedNumber` count-up, description,
+  footer row with sample size + status).
+- `Timeline2C1` (`cards/live/`) — vertical year timeline, oversized grey year numbers, current entry
+  marked. Distinct from `Timeline1C1` (a horizontal stage-to-stage track) — different enough shape to
+  warrant a second variant rather than a prop on the first.
+- `Directory2C1` — stacked offices list (status pill, timezone, address, email; HQ styled
+  dark/inverted). Distinct from `Directory1C1` (a tabbed single-location switcher) for the same
+  reason as the timeline above.
+- `PricingCard2` — pricing tier with a circular photo, a badge, and a pill CTA. Sibling to
+  `PricingCard`, not a variant of it (different composition), matching how that family was already
+  named before the `<Function><Variant>C<Connector>` scheme existed.
+- All wired into `/library/cards`.
+
+Nothing here was auto-wired into the real `Home.tsx` or the site's actual `Navbar`/router — every new
+piece lives in the library pages for review first, same as `MultiStepForm1C1` before it. Verified with
+`tsc --noEmit` (clean) and live in the browser across `/library/navigation`, `/library/primitives`,
+`/library/cards`, `/library/sections`, in both dark and light mode, with no console errors.
+
+## Color system: HeroUI fusion — auto-derived accent states (2027-01-01)
+
+Prompted by liking HeroUI's color management. Checked their actual docs rather than assume: their
+v3 web Theme Builder does *not* auto-generate a whole palette from one color (their own guide tells
+you to generate a 50–900 shade range with an external tool and paste it in). What HeroUI Native does
+have: pick one **accent** base color and its hover/subtle-background/focus states derive from it
+automatically — one color generating its own states, not one color changing unrelated semantic
+colors. That narrower, confirmed behavior is what got fused in.
+
+- `src/lib/colorFlip.ts` — new `deriveAccentStates(base)`: same hue/saturation as the input, with
+  `hover` (lightness −8), `active` (lightness −16), `subtle` (same RGB, alpha 0.14, for tinted
+  backgrounds), `focus` (same RGB, alpha 0.45, for a focus-ring glow). Pure function, no new
+  dependency — reuses the HSL math already in that file for `flipLightness`.
+- `src/lib/palette.ts` — `applyOverrides` now computes `deriveAccentStates` for all three accents on
+  every call (not just overridden ones) and pushes `--color-{accent}-hover/-active/-subtle/-focus` to
+  `:root` alongside the existing base `--color-{accent}` var. Runs through the same path as before
+  (`ThemeProvider`'s mount effect), so the derived vars are live site-wide, not just on the Colors
+  page.
+- `src/pages/ColorManagement.tsx` — the accent section's `SwatchRow` became `AccentRow`: one editable
+  base swatch, same as before, plus a read-only strip of the four derived swatches underneath so the
+  "pick one, the rest follow" behavior is visible. Verified live: changing Amber's base color
+  recomputes all four derived swatches instantly; "Reset to defaults" correctly restores
+  `--color-amber` to `#f5a35c`.
+- Deliberately **not** changed: the role-color side (`ink`/`surface`/`line`/etc.) and the
+  dark/light-flip mechanic — those already work and weren't part of what prompted this. No new CSS
+  variables were added to the Tailwind `@theme` block; the derived vars are plain `:root` custom
+  properties, consistent with how the rest of the kit already reads colors via
+  `var(--color-amber)`-style arbitrary values rather than Tailwind utility classes.
+- HeroUI itself was not installed; nothing here depends on it as a dependency.
+- `tsc --noEmit` clean. No console errors on `/colors` in the browser.
+
+## UI Kit: HeroUI free-component absorption (2027-01-01)
+
+The user asked to absorb HeroUI "completely," not just the grid/color pieces above — those were the
+two things called out by name, not the whole scope. This section is the rest: every **free-tier**
+component from HeroUI v3's catalog (`heroui.com/en/docs/react/components`), studied and rebuilt in
+this kit's own tokens. **HeroUI was never installed as a dependency** — no `@heroui/react`, no
+`react-aria`, nothing. All **Pro-tier** components were excluded outright (no public source to study —
+examples: `DataGrid`, `Kanban`, the `AreaChart`/`BarChart`/etc. family, every AI-chat component,
+`Agenda`, `Timeline`, `Map`, `Widget`). This is application/form UI — a different register from the
+kit's existing marketing-page cards/sections — so it got its own plain-PascalCase naming (no
+`<Function><Variant>C<Connector>` suffixing) and its own top-level area.
+
+New category, `src/components/ui-kit/`, 15 subfolders, ~73 components total:
+
+- **buttons** (5) — `Button`, `ButtonGroup`, `CloseButton`, `ToggleButton`, `ToggleButtonGroup`.
+- **forms** (16) — `Label`, `Description`, `ErrorMessage`, `FieldError`, `Fieldset`, `Input`,
+  `TextField`, `InputGroup`, `InputOTP`, `TextArea`, `NumberField`, `SearchField`, `Checkbox`,
+  `CheckboxGroup`, `RadioGroup`, `Form`.
+- **date-time** (6) — `Calendar`, `RangeCalendar`, `DateField`, `TimeField`, `DatePicker`,
+  `DateRangePicker`. Built on a shared `dateUtils.ts` (month-grid math, no date library dependency).
+- **navigation** (7) — `Disclosure`, `DisclosureGroup`, `Accordion` (built on the first two),
+  `Breadcrumbs`, `Link`, `Pagination`, `Tabs`.
+- **overlays** (7) — `Modal`, `AlertDialog` (built on `Modal`), `Drawer`, `Sheet`, `Popover`,
+  `Tooltip`, `Toast` (+ `ToastProvider`/`useToast`). Share `useFocusTrap`/`useClickOutside` from
+  `src/components/ui-kit/shared/`.
+- **collections** (3) — `ListBox`, `Dropdown`, `TagGroup`.
+- **controls** (2) — `Switch`, `Slider`.
+- **feedback** (6) — `Alert`, `ProgressBar`, `ProgressCircle`, `Meter`, `Spinner`, `Skeleton`. Spinner
+  and Skeleton use CSS `@keyframes` (`.pui-animate-spin`, `.pui-skeleton` in `index.css`), not
+  framer-motion `animate`+`Infinity`, per the kit's infinite-loop convention.
+- **layout** (4) — `Card`, `Separator`, `Surface`, `Toolbar`. Nested as `ui-kit/layout/` (not
+  `components/layout/`, which already holds `Navbar`/`Footer`) to avoid a name collision.
+- **media** (2) — `Avatar` (initials fallback), `AvatarGroup`.
+- **pickers** (3) — `Select`, `ComboBox` (searchable, must pick from the list), `Autocomplete` (free
+  text, any value can be committed — the distinction between the two is deliberate).
+- **typography** (2) — `Kbd`, `Typography`.
+- **data-display** (3) — `Badge`, `Chip`, `Table` (click-to-sort headers).
+- **colors** (6) — `ColorSwatch`, `ColorSwatchPicker`, `ColorField`, `ColorSlider` (hue),
+  `ColorArea` (saturation/lightness, pointer-drag), `ColorPicker` (the composite of the three). Reuses
+  `parseColor` from `lib/colorFlip.ts`; not connected to the accent-state system from the section
+  above, since this is a generic reusable color-input widget, not the kit's own token editor.
+- **utilities** (1) — `ScrollShadow`.
+
+A few (`Label`, `Separator`, `Description`) are intentionally a few lines each — HeroUI's own
+equivalents are similarly thin; padding them out would be artificial.
+
+Wired into a new, separate route namespace: `/ui-kit` (index, mirrors `LibraryIndex`'s card-grid) and
+`/ui-kit/<category-slug>` (one page per category, in `src/pages/ui-kit/`), with a `UiKitSubNav`
+mirroring `LibrarySubNav`, reusing `Card`/`SectionHeading` from `library/shared.tsx`. Added a "UI Kit"
+link to the real `Navbar`. Nothing in `Home.tsx` or any existing `/library/*` page was touched.
+
+**Verification:**
+- `tsc --noEmit` — clean on the first pass except one real bug, described next.
+- **Bug found and fixed**: `OverlaysPage` and `CollectionsPage` initially called `useToast()` in the
+  page component's own body, with `ToastProvider` supplied one level down inside `UiKitPageShell`.
+  Since a hook can only read context from an actual ancestor in the render tree, and the page
+  component itself sits *above* `UiKitPageShell` (and therefore above `ToastProvider`) despite being
+  textually wrapped around it, this threw `useToast must be used within a ToastProvider` — caught live
+  in the browser (blank page, console error), not by `tsc`. Fixed by splitting each into an outer
+  shell-only component and an inner `*PageContent` component that actually calls the hook, so the
+  consumer is a true descendant of the provider. Re-verified clean after the fix.
+- Spot-checked `/ui-kit`, `/ui-kit/forms`, `/ui-kit/overlays`, `/ui-kit/colors`, `/ui-kit/date-time` —
+  dark and light mode, no console errors.
+- Exercised real interactions, not just static rendering: opened `Modal` and confirmed focus
+  auto-moved to its Close button; pressed Escape and confirmed the modal closed **and focus returned
+  to the "Open modal" trigger** (the focus-restore half of `useFocusTrap`, specifically checked via
+  `document.activeElement`); fired a `Toast` and saw it render; dragged/clicked inside `ColorArea` and
+  confirmed the cursor handle moves to the clicked point.
+- Searched for the Tailwind arbitrary-value interpolation bug class (a dynamically-built
+  `` `bg-[var(--color-${tone})]` `` string, which Tailwind's static scanner can't pick up) across every
+  new file — found and fixed one instance in `Badge.tsx` (converted to a static `Record` lookup, same
+  pattern already used everywhere else), then grepped the whole new tree to confirm no second instance.
+- Also caught and fixed two literal `\u2013`/`\u00b0`-style escape sequences typed directly into JSX
+  attribute strings (JSX attributes don't process JS escape sequences, so they'd have rendered as
+  literal backslashes) — replaced with plain words.

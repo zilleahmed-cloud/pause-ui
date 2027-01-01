@@ -179,3 +179,120 @@ body {
   animation: network-node-float linear infinite;
 }
 
+@keyframes carousel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-carousel-progress {
+  transform-origin: left;
+  animation: carousel-progress linear forwards;
+}
+
+/* Grid components — see src/components/grid/Grid/Grid.tsx. Each variant is
+   landscape-columns × portrait-columns; the container query swaps both the
+   column count and the side-margin percentage by this component's own
+   width, not the page's, so it reflows wherever it's dropped. */
+.pui-grid-container {
+  container-type: inline-size;
+}
+
+.pui-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.pui-grid-4x4 {
+  grid-template-columns: repeat(4, 1fr);
+  padding-inline: 5%;
+}
+@container (min-width: 820px) {
+  .pui-grid-4x4 {
+    padding-inline: 8%;
+  }
+}
+
+.pui-grid-5x5 {
+  grid-template-columns: repeat(5, 1fr);
+  padding-inline: 4%;
+}
+@container (min-width: 820px) {
+  .pui-grid-5x5 {
+    padding-inline: 6%;
+  }
+}
+
+.pui-grid-6x4 {
+  grid-template-columns: repeat(4, 1fr);
+  padding-inline: 5%;
+}
+@container (min-width: 820px) {
+  .pui-grid-6x4 {
+    grid-template-columns: repeat(6, 1fr);
+    padding-inline: 10%;
+  }
+}
+
+/* ui-kit shared primitives — src/components/ui-kit/ */
+.pui-focus-ring {
+  outline: none;
+}
+.pui-focus-ring:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+.pui-field {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  color: var(--color-paper);
+  padding: 10px 14px;
+  font-size: 14px;
+  width: 100%;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pui-field::placeholder {
+  color: var(--color-faint);
+}
+.pui-field:hover {
+  border-color: var(--color-line-strong);
+}
+.pui-field:focus-visible,
+.pui-field:focus {
+  outline: none;
+  border-color: var(--color-amber);
+  box-shadow: 0 0 0 3px var(--color-amber-focus);
+}
+.pui-field:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes pui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pui-animate-spin {
+  animation: pui-spin 0.8s linear infinite;
+}
+
+@keyframes pui-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.pui-skeleton {
+  background: linear-gradient(90deg, var(--color-surface-2) 25%, var(--color-line-strong) 50%, var(--color-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: pui-shimmer 1.6s ease-in-out infinite;
+}
+
