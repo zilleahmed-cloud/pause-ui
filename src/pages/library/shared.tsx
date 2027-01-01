@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { ThemeProvider } from "../../components/theme/ThemeProvider";
-import { Navbar } from "../../components/layout/Navbar/Navbar";
+import { GridPageShell } from "../../components/shells/GridPageShell";
 import { LibrarySubNav } from "./LibrarySubNav";
 
 export function Card({ name, description, children, className }: { name: string; description: string; children: ReactNode; className?: string }) {
@@ -36,17 +35,12 @@ export function SectionHeading({ title, description }: { title: string; descript
   );
 }
 
-/** Shared chrome for every /library/* page: theme, navbar, category sub-nav, and the centered content column. */
+/** Shared chrome for every /library/* page: the wide page shell, plus Library's own category sub-nav. */
 export function LibraryPageShell({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider>
-      <Navbar />
-      <div className="w-full py-16">
-        <div className="mx-auto max-w-[1280px] px-6">
-          <LibrarySubNav />
-          <div className="mt-10">{children}</div>
-        </div>
-      </div>
-    </ThemeProvider>
+    <GridPageShell>
+      <LibrarySubNav />
+      <div className="mt-10">{children}</div>
+    </GridPageShell>
   );
 }

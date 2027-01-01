@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { ThemeProvider } from "../components/theme/ThemeProvider";
-import { Navbar } from "../components/layout/Navbar/Navbar";
+import { TitlePageShell } from "../components/shells/TitlePageShell";
 import {
   DEFAULT_TYPOGRAPHY,
   FONT_OPTIONS,
@@ -13,6 +12,9 @@ import {
   saveTypography,
   type TypographySettings,
 } from "../lib/typography";
+import { Card } from "./library/shared";
+import { Kbd } from "../components/ui-kit/typography/Kbd/Kbd";
+import { Typography } from "../components/ui-kit/typography/Typography/Typography";
 
 interface SelectOption {
   label: string;
@@ -72,9 +74,8 @@ function TypographyManagementContent() {
   }
 
   return (
-    <div className="w-full py-16">
-      <div className="mx-auto max-w-[900px] px-6">
-        <div className="text-left">
+    <>
+      <div className="text-left">
           <h1 className="text-[length:var(--font-size-subheading)] font-extralight text-white light:text-black">
             Typography
           </h1>
@@ -129,6 +130,24 @@ function TypographyManagementContent() {
           </p>
         </div>
 
+        <h2 className="mt-14 text-left text-xl font-light text-white light:text-black">Typography primitives</h2>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <Card name="Kbd" description="A keyboard-shortcut glyph.">
+            <p className="text-sm text-[var(--color-muted)]">
+              Press <Kbd>⌘</Kbd> + <Kbd>K</Kbd> to open the command palette.
+            </p>
+          </Card>
+          <Card name="Typography" description="One type-scale component, variant swaps the element and styling.">
+            <div className="flex w-full flex-col gap-2 text-left">
+              <Typography variant="h1">Heading one</Typography>
+              <Typography variant="h2">Heading two</Typography>
+              <Typography variant="h3">Heading three</Typography>
+              <Typography variant="body">Body text, for everyday copy.</Typography>
+              <Typography variant="caption">Caption, for fine print.</Typography>
+            </div>
+          </Card>
+        </div>
+
         <div className="mt-10">
           <button
             onClick={reset}
@@ -137,16 +156,14 @@ function TypographyManagementContent() {
             Reset to defaults
           </button>
         </div>
-      </div>
-    </div>
+    </>
   );
 }
 
 export function TypographyManagement() {
   return (
-    <ThemeProvider>
-      <Navbar />
+    <TitlePageShell>
       <TypographyManagementContent />
-    </ThemeProvider>
+    </TitlePageShell>
   );
 }

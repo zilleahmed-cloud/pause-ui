@@ -20,15 +20,27 @@ export interface NavbarProps {
 
 const pageLinks: PageLink[] = [
   { label: "Library", to: "/library" },
-  { label: "UI Kit", to: "/ui-kit" },
+  { label: "Buttons", to: "/buttons" },
+  { label: "Forms", to: "/forms" },
+  { label: "Date & Time", to: "/date-time" },
+  { label: "Navigation", to: "/navigation" },
+  { label: "Overlays", to: "/overlays" },
+  { label: "Collections", to: "/collections" },
+  { label: "Controls", to: "/controls" },
+  { label: "Feedback", to: "/feedback" },
+  { label: "Layout", to: "/layout" },
+  { label: "Media", to: "/media" },
+  { label: "Pickers", to: "/pickers" },
+  { label: "Data Display", to: "/data-display" },
+  { label: "Utilities", to: "/utilities" },
   { label: "Colors", to: "/colors" },
   { label: "Typography", to: "/typography" },
   { label: "History", to: "/history" },
 ];
 
 const linkClass =
-  "text-sm font-medium text-white/70 transition-colors hover:text-white light:text-black/60 light:hover:text-black";
-const activeLinkClass = "text-sm font-medium text-white light:text-[#15140f]";
+  "text-xs font-medium text-white/70 transition-colors hover:text-white light:text-black/60 light:hover:text-black";
+const activeLinkClass = "text-xs font-medium text-white light:text-[#15140f]";
 
 /** Sticky top navigation, shared across every page: page-to-page links, theme toggle, and a slide-down mobile menu. */
 export function Navbar({ className }: NavbarProps) {
@@ -39,7 +51,7 @@ export function Navbar({ className }: NavbarProps) {
     <header className={cn("relative z-30", className)}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-8 py-6">
         <div className="hidden items-center gap-6 lg:flex">
-          <nav className="flex items-center gap-6">
+          <nav className="flex max-w-[820px] flex-wrap items-center gap-x-5 gap-y-2.5">
             {pageLinks.map((l) => (
               <Link key={l.to} to={l.to} className={pathname.startsWith(l.to) ? activeLinkClass : linkClass}>
                 {l.label}

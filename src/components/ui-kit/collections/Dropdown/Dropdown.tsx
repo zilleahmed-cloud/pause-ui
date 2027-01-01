@@ -11,7 +11,8 @@ export interface DropdownItem {
 }
 
 export interface DropdownProps {
-  trigger: ReactNode;
+  /** Render prop, matching `Popover` — spread the given props onto your own trigger element instead of nesting a second interactive element inside Dropdown's. */
+  trigger: (props: { onClick: () => void; "aria-haspopup": "menu"; "aria-expanded": boolean }) => ReactNode;
   items: DropdownItem[];
   className?: string;
 }
@@ -37,15 +38,7 @@ export function Dropdown({ trigger, items, className }: DropdownProps) {
 
   return (
     <div ref={ref} className="relative inline-block">
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="pui-focus-ring"
-      >
-        {trigger}
-      </button>
+      {trigger({ onClick: () => setOpen((o) => !o), "aria-haspopup": "menu", "aria-expanded": open })}
       <AnimatePresence>
         {open && (
           <motion.div

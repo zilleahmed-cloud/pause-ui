@@ -1156,3 +1156,219 @@ link to the real `Navbar`. Nothing in `Home.tsx` or any existing `/library/*` pa
 - Also caught and fixed two literal `\u2013`/`\u00b0`-style escape sequences typed directly into JSX
   attribute strings (JSX attributes don't process JS escape sequences, so they'd have rendered as
   literal backslashes) — replaced with plain words.
+
+## Navbar restructure: every absorbed category is now a top-level page (2027-01-02)
+
+The previous section absorbed HeroUI's catalog under one `/ui-kit` navbar link, with the 15
+categories living as a secondary tab row underneath it. The project owner corrected this: these
+categories are Pause's own elements now, not "HeroUI's section hosted inside Pause," so they
+shouldn't be sub-elements of one umbrella link — each belongs at the same level as `Library` or
+`Colors`. Two categories already had a same-named home (`Colors`, `Typography`), so those merge into
+the existing pages instead of getting a separate link.
+
+**What changed:**
+- `/ui-kit` (the index) and the `UiKitSubNav` tab strip are gone — deleted, not hidden.
+- **Colors** category (`ColorSwatch`, `ColorSwatchPicker`, `ColorField`, `ColorSlider`, `ColorArea`,
+  `ColorPicker`) merged into `/colors` (`ColorManagement.tsx`) as a new "Color pickers & swatches"
+  section, below the existing role/accent editors. `ColorsCategoryPage.tsx` deleted.
+- **Typography** category (`Kbd`, `Typography`) merged into `/typography`
+  (`TypographyManagement.tsx`) as a new "Typography primitives" section, below the live type-scale
+  editor. `TypographyCategoryPage.tsx` deleted.
+- The remaining 13 categories are now flat top-level routes, same slugs as before minus the
+  `/ui-kit` prefix: `/buttons`, `/forms`, `/date-time`, `/navigation`, `/overlays`, `/collections`,
+  `/controls`, `/feedback`, `/layout`, `/media`, `/pickers`, `/data-display`, `/utilities`. The page
+  *files* stay under `src/pages/ui-kit/` (folder organization, not user-facing) — only the URLs and
+  the navbar changed.
+- `Navbar.tsx`'s `pageLinks` now lists 17 entries: `Library`, the 13 category links, `Colors`,
+  `Typography`, `History`. That's too many for one row, so the desktop nav (`lg:flex`, ≥1024px) now
+  wraps (`flex-wrap`, tighter `gap-x-5 gap-y-2.5`, `text-xs` instead of `text-sm`, capped at
+  `max-w-[820px]` so it wraps predictably instead of stretching the header). Checked at 1920/1440/
+  1280/1024px — wraps to 2–3 short rows at every width, stays readable, no overlap with the theme
+  toggle. The mobile slide-down menu needed no change — it already renders links in a scrollable
+  column.
+- Remaining "HeroUI" branding removed from user-facing copy: the old `/ui-kit` index description,
+  an Accordion demo FAQ item ("Is HeroUI a dependency?"), and a `Link` demo that pointed at
+  `heroui.com`. The factual research notes already in this doc (where the component set came from)
+  are left as-is — that's internal history, not something a visitor sees.
+- **Found and fixed one real inconsistency while doing this**: `Dropdown`'s `trigger` prop took a
+  static `ReactNode` and wrapped it in Dropdown's *own* `<button>`, while the structurally-identical
+  `Popover`'s `trigger` was already a render-prop that hands the caller's element the open-state
+  wiring directly. Used as documented (`<Dropdown trigger={<Button>Actions ▾</Button>}>`), this
+  produced an invalid nested `<button><button>…` in the DOM — a real bug, not just a style
+  mismatch. Fixed by changing `Dropdown`'s `trigger` to the same render-prop shape as `Popover`
+  (`(props) => ReactNode`) and updating its one call site in `CollectionsPage.tsx`. Checked
+  `DatePicker`/`Select`/`ComboBox`/`Autocomplete` for the same pattern — they all render their own
+  single native `<button>` with no caller-supplied trigger, so they were never at risk.
+
+**Verification:** `tsc --noEmit` clean; grepped for `UiKitIndex`, `UiKitSubNav`,
+`ColorsCategoryPage`, `TypographyCategoryPage`, and the literal route `/ui-kit` — nothing left
+referencing any of them. Browsed every one of the 13 new top-level routes plus `/colors` and
+`/typography` in both themes — zero console errors, merged sections render and their inputs work
+(swatch picker selects, color field commits on blur, slider drags).
+
+## Page shell: a new, higher layer than "Page component" (2027-01-02)
+
+A related but distinct gap: every routed page in this app hand-rolls its own
+`ThemeProvider`/`Navbar`/column wrapper inline. The owner asked for this to be named and
+centralized — a small set of reusable **page shells**, one per actual container *shape* already in
+use, with real pages retrofitted to render through the matching shell.
+
+**This is not the same thing as a "Page component"** (the term already locked in above, where e.g.
+Home's `Hero`/`CTABanner`/`PricingSection` are each one page component). A page component is an
+*internal section* of a page. A **page shell** is the layer above that — the outer container behind
+a navbar link, the thing that decides "is this page a hero, a settings form, or a catalog grid,"
+before any of its internal sections are considered. Home is built directly from a sequence of page
+components and doesn't go through a page shell at all — it's the one page with no repeated shape to
+extract (see below).
+
+**Only two shapes are actually repeated in this codebase** (a third, "hero image + title + text," is
+not — see Home, below):
+
+- **`GridPageShell`** (`src/components/shells/GridPageShell.tsx`) — wide (1280px): a title +
+  description, then a grid/catalog body. Used by `LibraryIndex`, every `/library/*` sub-page (via
+  `LibraryPageShell`, which adds `LibrarySubNav` on top of this shell), and all 13 top-level
+  UI-Kit-category pages (via `UiKitPageShell`, which adds a `ToastProvider` on top of this shell).
+- **`TitlePageShell`** (`src/components/shells/TitlePageShell.tsx`) — narrow (900px): a title +
+  description, then a freeform settings-style body, no grid. Used by `ColorManagement`,
+  `TypographyManagement`, `ProjectHistory`.
+
+Both shells are deliberately *chrome-only* — `ThemeProvider` + `Navbar` + the column wrapper — with
+no `title`/`description` props. Two of the three `TitlePageShell` pages need their description text
+to reflect live state (`ColorManagement` shows the current theme name; it's computed by a hook that
+must run *inside* `ThemeProvider`, so it can't be computed by whatever calls the shell from outside).
+Keeping the header markup page-authored avoids fighting that, and keeps this a pure, zero-risk
+structural extraction — nothing changed visually on any of the three narrow pages; removing the
+category sub-nav from the 13 wide pages is the one intentional visual change, and it's covered by
+the navbar restructure above, not by this shell extraction itself.
+
+**`Home.tsx`** was deliberately left alone. It's a single-page sequence of ~12 page-component
+sections (`Hero`, `LogoStrip`, `BankConfidenceSection`, …), each managing its own full-bleed layout
+with no shared column constraint — there's no second "hero + text" page anywhere else in the app to
+deduplicate against, so wrapping it in a new shell used nowhere else would just be inventing a shape,
+not extracting a real one.
+
+**Verification:** `tsc --noEmit` clean. Browsed `/library`, `/library/cards`, `/colors`,
+`/typography`, `/history`, and several of the 13 promoted pages in both themes — confirmed the three
+`TitlePageShell` pages render pixel-identical to before (same classes, same markup, just moved
+behind the shell), and the `GridPageShell` pages render correctly with the sub-nav/tab-row gone.
+
+## Data contracts audit: the ~73 absorbed UI Kit components (2027-01-02)
+
+Audit against the "Data contracts — standardized by signal count" rule locked in above, extended to
+every component under `src/components/ui-kit/**` (the 14 original cards were already audited in the
+"Signal count audit" section). Read every `Props` interface; for components with no named interface
+(pure HTML-attribute pass-throughs), read the implementation directly.
+
+**Headline finding: the existing build was already disciplined.** Every value-bearing control uses
+`value`/`checked`/`selected` in, `onChange(value)` out — zero exceptions across 20+ components
+(`Switch`, `Slider`, all 6 date/time components, all 3 pickers, all 6 color components, `ListBox`,
+`Pagination`, `Tabs`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `NumberField`, `SearchField`,
+`InputOTP`, `ToggleButton`, `ToggleButtonGroup`). Dismiss-style actions are each named for the
+specific thing they do, not routed through one generic handler — `onRemove` (remove an item from a
+collection: `TagGroup`, `Chip`), `onDismiss` (dismiss a persistent banner: `Alert`), `onClose` (close
+an overlay: `Modal`/`Drawer`/`Sheet`/`AlertDialog`/`Popover`), `onConfirm` (the destructive half of
+`AlertDialog`, correctly separate from its own `onClose`) — which is exactly the rule's own
+`onSelect`/`onDismiss` example, applied consistently.
+
+**One real inconsistency found and fixed:** `Dropdown`'s `trigger` shape vs. `Popover`'s — see the
+navbar-restructure section above. Fixed to a single shared render-prop shape.
+
+**One thing that looks like an inconsistency but isn't, documented so it doesn't get "fixed" by
+mistake later:** `TextField` has a convenience `error?: string` prop (single message, for the common
+case), while the standalone `FieldError` primitive takes `errors?: string[]` (multiple messages, for
+hand-composed fields built from `Label`+`Input`+`FieldError` directly, e.g. `NumberField`/
+`SearchField`/`RadioGroup`/`CheckboxGroup`, none of which have their own `error` shortcut). This is
+an intentional two-tier design — a simple default field vs. an advanced composable primitive — not a
+gap.
+
+Per-category signal count (signals in → signals out; "—" means none, by design — pure presentational
+or structural pieces):
+
+| Buttons | In → Out |
+|---|---|
+| `Button`, `CloseButton` | native button attrs → native `onClick` |
+| `ButtonGroup` | `children` → — |
+| `ToggleButton` | `pressed` → `onChange` |
+| `ToggleButtonGroup` | `selected` → `onChange` |
+
+| Forms | In → Out |
+|---|---|
+| `Label`, `Description`, `ErrorMessage`, `Input`, `TextArea`, `Form`, `Fieldset`, `InputGroup` | native attrs / `children` → — (pass-throughs, no named `Props` interface needed) |
+| `FieldError` | `errors` → — (display-only) |
+| `TextField` | native input attrs + `label`/`description`/`error` → native `onChange` |
+| `InputOTP`, `NumberField`, `SearchField` | `value` → `onChange` |
+| `Checkbox` | `checked` → `onChange` |
+| `CheckboxGroup`, `RadioGroup` | `selected`/`value` → `onChange` |
+
+| Date & Time | In → Out |
+|---|---|
+| `Calendar`, `RangeCalendar`, `DateField`, `TimeField`, `DatePicker`, `DateRangePicker` | `value` → `onChange` (all six, no exceptions) |
+
+| Navigation | In → Out |
+|---|---|
+| `Accordion`, `DisclosureGroup`, `Disclosure` | `items`/`children` → — (expand state is local UI, nothing external needs to know) |
+| `Breadcrumbs` | `items` → — (navigation happens via each item's own `href`/`renderLink`) |
+| `Link` | native anchor attrs → native `onClick` |
+| `Pagination` | `page` → `onChange` |
+| `Tabs` | `selected` → `onChange` |
+
+| Overlays | In → Out |
+|---|---|
+| `Modal`, `Drawer`, `Sheet` | `open` → `onClose` |
+| `AlertDialog` | `open` → `onClose` + `onConfirm` (two distinct actions, correctly separate) |
+| `Popover` | `trigger` (render prop) → — (self-contained open state) |
+| `Tooltip` | `content` → — (hover/focus-driven) |
+| `Toast` | `useToast().show(message, options)` — an imperative call-site action, not a props signal |
+
+| Collections | In → Out |
+|---|---|
+| `ListBox` | `selected` → `onChange` |
+| `Dropdown` | `items` (each with its own `onSelect`) + `trigger` (render prop, **fixed this pass**) → per-item `onSelect` |
+| `TagGroup` | `items` → `onRemove` |
+
+| Controls | In → Out |
+|---|---|
+| `Switch`, `Slider` | `checked`/`value` → `onChange` |
+
+| Feedback | In → Out |
+|---|---|
+| `Alert` | `children` → `onDismiss` (optional) |
+| `ProgressBar`, `ProgressCircle`, `Meter` | `value` → — (pure readouts) |
+| `Spinner`, `Skeleton` | — → — (pure presentational) |
+
+| Layout | In → Out |
+|---|---|
+| `Card`, `Separator`, `Surface`, `Toolbar` | `children`/layout props → — (structural, not data-bound, by design for this whole category) |
+
+| Media | In → Out |
+|---|---|
+| `Avatar` | `name`/`src` → — |
+| `AvatarGroup` | `people` → — |
+
+| Pickers | In → Out |
+|---|---|
+| `Select`, `ComboBox`, `Autocomplete` | `value` → `onChange` |
+
+| Typography | In → Out |
+|---|---|
+| `Kbd`, `Typography` | `children` → — (pure presentational) |
+
+| Data Display | In → Out |
+|---|---|
+| `Badge` | `children`/`tone` → — |
+| `Chip` | `children` → `onRemove` (optional) |
+| `Table` | `columns` + `rows` → — (sorting is internal state today; no caller needs server-side sort yet) |
+
+| Colors | In → Out |
+|---|---|
+| `ColorSwatch` | `color` → — (display-only) |
+| `ColorSwatchPicker`, `ColorField`, `ColorSlider`, `ColorArea`, `ColorPicker` | `value`/hue-saturation-lightness → `onChange` |
+
+| Utilities | In → Out |
+|---|---|
+| `ScrollShadow` | `children` → — |
+
+**Verification:** `tsc --noEmit` clean after the `Dropdown` fix. Re-exercised the changed path live:
+opened the `Dropdown` menu in `/collections`, confirmed the trigger button renders as a single
+`<button>` (no nesting) via the browser's accessibility tree, and confirmed Up/Down/Enter/Escape
+still work and each item's action still fires.

@@ -42,7 +42,11 @@ function CollectionsPageContent() {
         </Card>
         <Card name="Dropdown" description="Menu button — Up/Down moves, Enter activates.">
           <Dropdown
-            trigger={<Button variant="outline">Actions ▾</Button>}
+            trigger={(p) => (
+              <Button variant="outline" {...p}>
+                Actions ▾
+              </Button>
+            )}
             items={[
               { key: "edit", label: "Edit", onSelect: () => show("Editing…") },
               { key: "duplicate", label: "Duplicate", onSelect: () => show("Duplicated") },

@@ -21,7 +21,7 @@ export function NavigationCategoryPage() {
             className="w-full"
             items={[
               { id: "a", title: "What is pause-ui?", content: "A component library built for real products, not just marketing pages." },
-              { id: "b", title: "Is HeroUI a dependency?", content: "No — studied and rebuilt in our own tokens." },
+              { id: "b", title: "Can I use these without the rest of the kit?", content: "Yes — every component only depends on this kit's own tokens." },
             ]}
           />
         </Card>
@@ -32,11 +32,11 @@ export function NavigationCategoryPage() {
           </DisclosureGroup>
         </Card>
         <Card name="Breadcrumbs" description="Current page last, no href, aria-current.">
-          <Breadcrumbs items={[{ label: "UI Kit", href: "/ui-kit" }, { label: "Navigation" }]} />
+          <Breadcrumbs items={[{ label: "Library", href: "/library" }, { label: "Navigation" }]} />
         </Card>
         <Card name="Link" description="For external/plain anchors — use the router's Link for in-app routes.">
-          <Link href="https://heroui.com" target="_blank" rel="noreferrer">
-            Visit HeroUI
+          <Link href="https://reactrouter.com" target="_blank" rel="noreferrer">
+            Visit an external site
           </Link>
         </Card>
         <Card name="Pagination" description="Collapses to an ellipsis past 7 pages.">

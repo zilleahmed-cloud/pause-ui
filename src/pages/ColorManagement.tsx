@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { ThemeProvider, useTheme } from "../components/theme/ThemeProvider";
-import { Navbar } from "../components/layout/Navbar/Navbar";
+import { useTheme } from "../components/theme/ThemeProvider";
+import { TitlePageShell } from "../components/shells/TitlePageShell";
 import { PillButton } from "../components/primitives/PillButton/PillButton";
 import {
   ACCENT_LABEL,
@@ -23,6 +23,15 @@ import {
   type RoleKey,
 } from "../lib/palette";
 import { deriveAccentStates, flipLightness, parseColor, toHexRgb, withRgb } from "../lib/colorFlip";
+import { Card } from "./library/shared";
+import { ColorSwatch } from "../components/ui-kit/colors/ColorSwatch/ColorSwatch";
+import { ColorSwatchPicker } from "../components/ui-kit/colors/ColorSwatchPicker/ColorSwatchPicker";
+import { ColorField } from "../components/ui-kit/colors/ColorField/ColorField";
+import { ColorSlider } from "../components/ui-kit/colors/ColorSlider/ColorSlider";
+import { ColorArea } from "../components/ui-kit/colors/ColorArea/ColorArea";
+import { ColorPicker } from "../components/ui-kit/colors/ColorPicker/ColorPicker";
+
+const swatches = ["#f5a35c", "#f2897f", "#b98bf0", "#2ecc71", "#3498db"];
 
 function SwatchRow({
   label,
@@ -127,6 +136,11 @@ function ColorManagementContent() {
   const { theme } = useTheme();
   const [overrides, setOverrides] = useState<ColorOverrides>(() => loadOverrides());
   const otherMode: Mode = theme === "dark" ? "light" : "dark";
+  const [pickerSwatch, setPickerSwatch] = useState(swatches[0]);
+  const [pickerField, setPickerField] = useState("#f5a35c");
+  const [pickerHue, setPickerHue] = useState(30);
+  const [pickerSL, setPickerSL] = useState({ saturation: 80, lightness: 65 });
+  const [pickerValue, setPickerValue] = useState("#f5a35c");
 
   useEffect(() => {
     applyOverrides(overrides, theme);
@@ -152,8 +166,7 @@ function ColorManagementContent() {
   }
 
   return (
-    <div className="w-full py-16">
-    <div className="mx-auto max-w-[900px] px-6">
+    <>
       <div className="text-left">
         <h1 className="text-[length:var(--font-size-subheading)] font-extralight text-white light:text-black">Color Management</h1>
         <p className="mt-2 max-w-xl text-[length:var(--font-size-body)] text-white/55 light:text-black/55">
@@ -204,6 +217,34 @@ function ColorManagementContent() {
         </div>
       </div>
 
+      <h2 className="mt-14 text-left text-xl font-light text-white light:text-black">Color pickers &amp; swatches</h2>
+      <p className="mt-2 max-w-xl text-sm text-white/55 light:text-black/55">
+        Standalone color-input components — pick a swatch, type a hex/rgba value, or drag the area and slider.
+      </p>
+      <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <Card name="ColorSwatch" description="Plain display square, checkerboard shows alpha.">
+          <div className="flex gap-2">
+            <ColorSwatch color="#f5a35c" />
+            <ColorSwatch color="rgba(242, 137, 127, 0.5)" />
+          </div>
+        </Card>
+        <Card name="ColorSwatchPicker" description="Click a swatch to select it.">
+          <ColorSwatchPicker colors={swatches} value={pickerSwatch} onChange={setPickerSwatch} />
+        </Card>
+        <Card name="ColorField" description="Typed hex/rgba, validated on blur.">
+          <ColorField value={pickerField} onChange={setPickerField} className="w-full" />
+        </Card>
+        <Card name="ColorSlider" description="Hue track, 0 to 360 degrees.">
+          <ColorSlider hue={pickerHue} onChange={setPickerHue} className="w-full" />
+        </Card>
+        <Card name="ColorArea" description="Saturation/lightness for a given hue.">
+          <ColorArea hue={pickerHue} saturation={pickerSL.saturation} lightness={pickerSL.lightness} onChange={setPickerSL} className="w-full" />
+        </Card>
+        <Card name="ColorPicker" description="The composite: ColorArea + ColorSlider + ColorField.">
+          <ColorPicker value={pickerValue} onChange={setPickerValue} />
+        </Card>
+      </div>
+
       <div className="mt-10">
         <button
           onClick={reset}
@@ -212,16 +253,14 @@ function ColorManagementContent() {
           Reset to defaults
         </button>
       </div>
-    </div>
-    </div>
+    </>
   );
 }
 
 export function ColorManagement() {
   return (
-    <ThemeProvider>
-      <Navbar />
+    <TitlePageShell>
       <ColorManagementContent />
-    </ThemeProvider>
+    </TitlePageShell>
   );
 }

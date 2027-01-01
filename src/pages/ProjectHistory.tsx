@@ -1,5 +1,4 @@
-import { ThemeProvider } from "../components/theme/ThemeProvider";
-import { Navbar } from "../components/layout/Navbar/Navbar";
+import { TitlePageShell } from "../components/shells/TitlePageShell";
 import commits from "../data/commitHistory.json";
 
 interface Commit {
@@ -59,9 +58,8 @@ function ProjectHistoryContent() {
   const list = commits as Commit[];
 
   return (
-    <div className="w-full py-16">
-      <div className="mx-auto max-w-[900px] px-6">
-        <div className="text-left">
+    <>
+      <div className="text-left">
           <h1 className="text-[length:var(--font-size-subheading)] font-extralight text-white light:text-black">
             Project history
           </h1>
@@ -80,16 +78,14 @@ function ProjectHistoryContent() {
             ))}
           </div>
         )}
-      </div>
-    </div>
+    </>
   );
 }
 
 export function ProjectHistory() {
   return (
-    <ThemeProvider>
-      <Navbar />
+    <TitlePageShell>
       <ProjectHistoryContent />
-    </ThemeProvider>
+    </TitlePageShell>
   );
 }
